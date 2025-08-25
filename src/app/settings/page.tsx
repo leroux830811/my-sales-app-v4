@@ -526,7 +526,7 @@ export default function SettingsPage() {
 
                  <Card className="lg:col-span-1">
                     <CardHeader>
-                    <CardTitle>Backup & Restore</CardTitle>
+                    <CardTitle>Backup &amp; Restore</CardTitle>
                     <CardDescription>Save all app data to a file or restore from a backup.</CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-wrap gap-4">
@@ -542,5 +542,3 @@ export default function SettingsPage() {
         </div>
     );
 }
-
-    
