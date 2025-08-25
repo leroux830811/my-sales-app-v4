@@ -15,6 +15,7 @@ export type PlannedRoutes = Record<string, RouteCustomer[]>;
 
 type RouteContextType = {
   plannedRoutes: PlannedRoutes;
+  setPlannedRoutes: React.Dispatch<React.SetStateAction<PlannedRoutes>>;
   getRouteForDate: (date: Date) => RouteCustomer[];
   addCustomerToDate: (customerId: string, date: Date) => void;
   removeCustomerFromDate: (customerId: string, date: Date) => void;
@@ -81,7 +82,7 @@ export function RouteProvider({ children }: { children: ReactNode }) {
 
 
   return (
-    <RouteContext.Provider value={{ plannedRoutes, getRouteForDate, addCustomerToDate, removeCustomerFromDate, getTodaysRoute, markCustomerAsCompleted }}>
+    <RouteContext.Provider value={{ plannedRoutes, setPlannedRoutes, getRouteForDate, addCustomerToDate, removeCustomerFromDate, getTodaysRoute, markCustomerAsCompleted }}>
       {children}
     </RouteContext.Provider>
   );

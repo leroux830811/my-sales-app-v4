@@ -8,6 +8,7 @@ import { stockReturns as initialStockReturns } from '@/lib/data';
 type StockReturnContextType = {
   stockReturns: StockReturn[];
   addStockReturn: (stockReturn: Omit<StockReturn, 'id' | 'date'>) => void;
+  setStockReturns: React.Dispatch<React.SetStateAction<StockReturn[]>>;
 };
 
 const StockReturnContext = createContext<StockReturnContextType | undefined>(undefined);
@@ -52,7 +53,7 @@ export function StockReturnProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <StockReturnContext.Provider value={{ stockReturns, addStockReturn }}>
+    <StockReturnContext.Provider value={{ stockReturns, addStockReturn, setStockReturns }}>
       {children}
     </StockReturnContext.Provider>
   );

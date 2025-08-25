@@ -14,6 +14,7 @@ export type GeneralPhoto = {
 type PhotoContextType = {
   photos: GeneralPhoto[];
   addPhoto: (imageDataUri: string, description?: string) => void;
+  setPhotos: React.Dispatch<React.SetStateAction<GeneralPhoto[]>>;
 };
 
 const PhotoContext = createContext<PhotoContextType | undefined>(undefined);
@@ -32,7 +33,7 @@ export function PhotoProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <PhotoContext.Provider value={{ photos, addPhoto }}>
+    <PhotoContext.Provider value={{ photos, addPhoto, setPhotos }}>
       {children}
     </PhotoContext.Provider>
   );

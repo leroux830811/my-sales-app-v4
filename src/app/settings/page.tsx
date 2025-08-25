@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import * as XLSX from 'xlsx';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { useCustomers } from '@/context/customer-context';
 import type { Customer, Product, StockReturn } from '@/lib/data';
-import { FilePlus, PlusCircle, Palette, Download, Calendar as CalendarIcon, SlidersHorizontal, ArrowLeftRight, ChevronDown, Trash2 } from 'lucide-react';
+import { FilePlus, PlusCircle, Palette, Download, Calendar as CalendarIcon, SlidersHorizontal, ArrowLeftRight, ChevronDown, Trash2, HardDriveDownload, HardDriveUpload } from 'lucide-react';
 import { useProducts } from '@/context/product-context';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTheme } from '@/context/theme-context';
@@ -26,6 +26,8 @@ import { DateRange } from 'react-day-picker';
 import { useStockReturns } from '@/context/stock-return-context';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { useRoute } from '@/context/route-context';
+import { usePhotos } from '@/context/photo-context';
 
 
 type ReportType = 'all' | 'sales' | 'interactions' | 'returns';
@@ -33,19 +35,24 @@ type ReportType = 'all' | 'sales' | 'interactions' | 'returns';
 export default function SettingsPage() {
     const { customers, setCustomers } = useCustomers();
     const { products, setProducts } = useProducts();
-    const { orders } = useOrders();
-    const { interactions } = useInteractions();
-    const { reminders } = useReminders();
-    const { stockReturns } = useStockReturns();
+    const { orders, setOrders } = useOrders();
+    const { interactions, setInteractions } = useInteractions();
+    const { reminders, setReminders } = useReminders();
+    const { stockReturns, setStockReturns } = useStockReturns();
+    const { plannedRoutes, setPlannedRoutes } = useRoute();
+    const { photos, setPhotos } = usePhotos();
     const { 
         theme, 
         setTheme,
+        logo,
+        setLogo,
         sidebarLayout,
         setSidebarLayout,
         sidebarBehavior,
         setSidebarBehavior
     } = useTheme();
     const { toast } = useToast();
+    const backupInputRef = useRef<HTMLInputElement>(null);
 
     // Add Customer State
     const [isAddCustomerOpen, setIsAddCustomerOpen] = useState(false);
@@ -284,8 +291,89 @@ export default function SettingsPage() {
         toast({ title: "Report Generated", description: `Your report has been downloaded.` });
     };
 
+    const handleCreateBackup = () => {
+        const backupData = {
+            customers,
+            products,
+            interactions,
+            orders: orders.map(o => ({...o, items: Array.from(o.items.entries())})),
+            reminders,
+            stockReturns: stockReturns.map(sr => ({...sr, items: Array.from(sr.items.entries())})),
+            plannedRoutes,
+            photos,
+            theme,
+            logo,
+            sidebarLayout,
+            sidebarBehavior,
+        };
+
+        const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bb-sales-pro-backup-${format(new Date(), 'yyyy-MM-dd')}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        toast({ title: "Backup Created", description: "Your data has been saved to a backup file." });
+    }
+
+    const handleRestoreBackup = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const text = e.target?.result;
+                if (typeof text !== 'string') throw new Error("File is not valid text.");
+                
+                const data = JSON.parse(text);
+
+                // Validate backup data
+                if (!data.customers || !data.products) {
+                    throw new Error("Invalid backup file format.");
+                }
+
+                setCustomers(data.customers || []);
+                setProducts(data.products || []);
+                setInteractions(data.interactions || []);
+                setOrders(data.orders?.map((o: any) => ({ ...o, items: new Map(o.items) })) || []);
+                setReminders(data.reminders || []);
+                setStockReturns(data.stockReturns?.map((sr: any) => ({ ...sr, items: new Map(sr.items) })) || []);
+                setPlannedRoutes(data.plannedRoutes || {});
+                setPhotos(data.photos || []);
+                setTheme(data.theme || 'theme-default');
+                setLogo(data.logo || null);
+                setSidebarLayout(data.sidebarLayout || 'sidebar');
+                setSidebarBehavior(data.sidebarBehavior || 'icon');
+
+                toast({ title: "Restore Successful", description: "Your data has been restored from the backup file." });
+
+            } catch (error) {
+                console.error("Failed to restore backup:", error);
+                toast({ title: "Restore Failed", description: "The selected file is not a valid backup file.", variant: "destructive" });
+            } finally {
+                // Reset file input
+                if (backupInputRef.current) {
+                    backupInputRef.current.value = "";
+                }
+            }
+        };
+        reader.readAsText(file);
+    }
+
     return (
         <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+             <input
+                type="file"
+                ref={backupInputRef}
+                className="hidden"
+                accept=".json"
+                onChange={handleRestoreBackup}
+            />
             <h2 className="text-3xl font-bold tracking-tight">Settings</h2>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 <Card className="lg:col-span-1">
@@ -433,6 +521,21 @@ export default function SettingsPage() {
                                 <DropdownMenuItem onSelect={() => handleGenerateReport('returns')}>Stock Returns Only</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
+                    </CardContent>
+                </Card>
+
+                 <Card className="lg:col-span-1">
+                    <CardHeader>
+                    <CardTitle>Backup & Restore</CardTitle>
+                    <CardDescription>Save all app data to a file or restore from a backup.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-wrap gap-4">
+                        <Button onClick={handleCreateBackup}>
+                            <HardDriveDownload className="mr-2 h-4 w-4" /> Create Backup
+                        </Button>
+                        <Button variant="outline" onClick={() => backupInputRef.current?.click()}>
+                            <HardDriveUpload className="mr-2 h-4 w-4" /> Restore from Backup
+                        </Button>
                     </CardContent>
                 </Card>
             </div>
