@@ -21,6 +21,21 @@ const CustomerContext = createContext<CustomerContextType | undefined>(undefined
 export function CustomerProvider({ children }: { children: ReactNode }) {
   const [customers, setCustomers] = useLocalStorage<Customer[]>('customers', initialCustomers);
 
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'customers' && event.newValue) {
+        setCustomers(JSON.parse(event.newValue));
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [setCustomers]);
+
+
   const updateCustomerImage = (customerId: string, imageUrl: string) => {
     setCustomers(prev => 
       prev.map(c => 
