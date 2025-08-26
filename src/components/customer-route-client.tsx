@@ -54,7 +54,11 @@ interface CustomerRouteClientProps {
     mode: 'route' | 'all';
 }
 
-function CustomerRouteClientInternal({ mode: initialMode }: CustomerRouteClientProps) {
+interface CustomerRouteClientInternalProps extends CustomerRouteClientProps {
+    initialTab: string;
+}
+
+function CustomerRouteClientInternal({ mode: initialMode, initialTab }: CustomerRouteClientInternalProps) {
   const { customers, updateCustomerImage, updateCustomerAddress } = useCustomers();
   const { products } = useProducts();
   const { interactions, addInteraction } = useInteractions();
@@ -63,9 +67,6 @@ function CustomerRouteClientInternal({ mode: initialMode }: CustomerRouteClientP
   const { reminders } = useReminders();
   const { getTodaysRoute, markCustomerAsCompleted } = useRoute();
   const { addStockReturn } = useStockReturns();
-
-  const searchParams = useSearchParams();
-  const initialTab = searchParams.get('tab') || 'notes';
 
   const [mode, setMode] = useState(initialMode);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
@@ -714,9 +715,12 @@ function CustomerRouteClientInternal({ mode: initialMode }: CustomerRouteClientP
 }
 
 export default function CustomerRouteClient(props: CustomerRouteClientProps) {
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get('tab') || 'notes';
+
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <CustomerRouteClientInternal {...props} />
+      <CustomerRouteClientInternal {...props} initialTab={initialTab} />
     </Suspense>
   );
 }
