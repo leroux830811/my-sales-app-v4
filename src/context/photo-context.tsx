@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
 
 export type GeneralPhoto = {

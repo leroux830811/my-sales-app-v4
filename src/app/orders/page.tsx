@@ -11,6 +11,7 @@ import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, ShoppingCart, Search, ChevronsUpDown, Check, MinusCircle } from 'lucide-react';
+import Link from 'next/link';
 import {
   Dialog,
   DialogContent,
@@ -136,7 +137,7 @@ export default function OrdersPage() {
           }
         }}>
           <DialogTrigger asChild>
-            <Button>
+             <Button>
               <PlusCircle className="mr-2 h-4 w-4" />
               Place Order
             </Button>

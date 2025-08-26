@@ -10,6 +10,10 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, Dispatch<SetState
     }
     try {
       const item = window.localStorage.getItem(key);
+      // Special handling for Maps stored as arrays of arrays
+      if (item && Array.isArray(JSON.parse(item)) && JSON.parse(item).every(i => Array.isArray(i) && i.length === 2)) {
+         return new Map(JSON.parse(item)) as T;
+      }
       return item ? JSON.parse(item) : initialValue;
     } catch (error) {
       console.warn(`Error reading localStorage key "${key}":`, error);
@@ -20,7 +24,12 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, Dispatch<SetState
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
-        window.localStorage.setItem(key, JSON.stringify(storedValue));
+        let valueToStore = storedValue;
+        // Special handling to serialize Maps
+        if (storedValue instanceof Map) {
+            valueToStore = Array.from(storedValue.entries()) as T;
+        }
+        window.localStorage.setItem(key, JSON.stringify(valueToStore));
       } catch (error) {
         console.warn(`Error setting localStorage key "${key}":`, error);
       }

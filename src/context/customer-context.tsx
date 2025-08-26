@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect } from 'react';
 import type { Customer } from '@/lib/data';
 import { customers as initialCustomers } from '@/lib/data';
 import useLocalStorage from '@/hooks/use-local-storage';
