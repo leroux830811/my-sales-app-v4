@@ -10,8 +10,8 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { useCustomers } from '@/context/customer-context';
-import type { Customer, Product, StockReturn } from '@/lib/data';
-import { FilePlus, PlusCircle, Palette, Download, Calendar as CalendarIcon, SlidersHorizontal, ArrowLeftRight, ChevronDown, Trash2, HardDriveDownload, HardDriveUpload } from 'lucide-react';
+import type { Customer, Product, StockReturn, Interaction, Reminder } from '@/lib/data';
+import { FilePlus, PlusCircle, Palette, Download, Calendar as CalendarIcon, SlidersHorizontal, ArrowLeftRight, ChevronDown, Trash2, HardDriveDownload, HardDriveUpload, Printer } from 'lucide-react';
 import { useProducts } from '@/context/product-context';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTheme } from '@/context/theme-context';
@@ -65,6 +65,15 @@ export default function SettingsPage() {
         from: startOfDay(new Date(new Date().setDate(1))),
         to: startOfDay(new Date()),
     });
+    
+    // Print Dialog State
+    const [isPrintDialogOpen, setIsPrintDialogOpen] = useState(false);
+    const [printDateRange, setPrintDateRange] = useState<DateRange | undefined>({
+        from: startOfDay(new Date(new Date().setDate(1))),
+        to: startOfDay(new Date()),
+    });
+    const [printReportType, setPrintReportType] = useState<ReportType>('all');
+
 
     const handleCustomerFileImport = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -363,7 +372,119 @@ export default function SettingsPage() {
             }
         };
         reader.readAsText(file);
-    }
+    };
+
+    const generatePrintableReport = () => {
+        if (!printDateRange?.from || !printDateRange?.to) {
+            toast({ title: "Date range not selected", description: "Please select a start and end date.", variant: "destructive" });
+            return;
+        }
+
+        const startDate = startOfDay(printDateRange.from);
+        const endDate = startOfDay(printDateRange.to);
+        
+        let reportHtml = `
+            <html>
+                <head>
+                    <title>Report</title>
+                    <style>
+                        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; padding: 2rem; }
+                        h1, h2 { color: #333; }
+                        table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f2f2f2; }
+                        .report-header { text-align: center; margin-bottom: 2rem; }
+                    </style>
+                </head>
+                <body>
+                    <div class="report-header">
+                        <h1>${logo ? `<img src="${logo}" alt="Logo" style="max-height: 60px;"/>` : 'BB Sales Pro'}</h1>
+                        <h2>${printReportType === 'all' ? 'Full Activity Report' : `${printReportType.charAt(0).toUpperCase() + printReportType.slice(1)} Report`}</h2>
+                        <p>${format(startDate, "PPP")} to ${format(endDate, "PPP")}</p>
+                    </div>
+        `;
+        let reportGenerated = false;
+        
+        // Sales Report Section
+        if (printReportType === 'all' || printReportType === 'sales') {
+            const filteredOrders = orders.filter(o => {
+                const orderDate = startOfDay(new Date(o.date));
+                return orderDate >= startDate && orderDate <= endDate;
+            });
+            if (filteredOrders.length > 0) {
+                reportGenerated = true;
+                reportHtml += `<h3>Sales</h3><table><thead><tr><th>Date</th><th>Customer</th><th>Items</th><th>Total</th></tr></thead><tbody>`;
+                filteredOrders.forEach(o => {
+                     const customer = customers.find(c => c.id === o.customerId);
+                     const items = Array.from(o.items.entries()).map(([pid, qty]) => {
+                         const p = products.find(prod => prod.id === pid);
+                         return `${p?.name || 'N/A'} x${qty}`;
+                     }).join('<br>');
+                    reportHtml += `<tr><td>${format(new Date(o.date), "yyyy-MM-dd")}</td><td>${customer?.name || 'Unknown'}</td><td>${items}</td><td>R${getOrderTotal(o.items).toFixed(2)}</td></tr>`;
+                });
+                reportHtml += `</tbody></table>`;
+            }
+        }
+        
+        // Interactions Report Section
+        if (printReportType === 'all' || printReportType === 'interactions') {
+            const filteredInteractions = interactions.filter(i => {
+                const interactionDate = startOfDay(new Date(i.date));
+                return interactionDate >= startDate && interactionDate <= endDate;
+            });
+             if (filteredInteractions.length > 0) {
+                reportGenerated = true;
+                reportHtml += `<h3>Interactions</h3><table><thead><tr><th>Date</th><th>Customer</th><th>Type</th><th>Notes</th></tr></thead><tbody>`;
+                filteredInteractions.forEach(i => {
+                    const customer = customers.find(c => c.id === i.customerId);
+                    reportHtml += `<tr><td>${format(new Date(i.date), "yyyy-MM-dd HH:mm")}</td><td>${customer?.name || 'Unknown'}</td><td>${i.type}</td><td>${i.notes}</td></tr>`;
+                });
+                reportHtml += `</tbody></table>`;
+            }
+        }
+        
+        // Stock Returns Report Section
+        if (printReportType === 'all' || printReportType === 'returns') {
+             const filteredReturns = stockReturns.filter(sr => {
+                const returnDate = startOfDay(new Date(sr.date));
+                return returnDate >= startDate && returnDate <= endDate;
+             });
+             if (filteredReturns.length > 0) {
+                reportGenerated = true;
+                 reportHtml += `<h3>Stock Returns</h3><table><thead><tr><th>Date</th><th>Customer</th><th>Reason</th><th>Items</th><th>Total Value</th></tr></thead><tbody>`;
+                filteredReturns.forEach(sr => {
+                    const customer = customers.find(c => c.id === sr.customerId);
+                    const items = Array.from(sr.items.entries()).map(([pid, qty]) => {
+                         const p = products.find(prod => prod.id === pid);
+                         return `${p?.name || 'N/A'} x${qty}`;
+                     }).join('<br>');
+                    reportHtml += `<tr><td>${format(new Date(sr.date), "yyyy-MM-dd")}</td><td>${customer?.name || 'Unknown'}</td><td>${sr.reason}</td><td>${items}</td><td>R${getReturnTotal(sr.items).toFixed(2)}</td></tr>`;
+                });
+                reportHtml += `</tbody></table>`;
+             }
+        }
+
+        reportHtml += '</body></html>';
+
+        if (!reportGenerated) {
+            toast({ title: "No Data Found", description: "No data available to print for the selected criteria.", variant: "destructive" });
+            return;
+        }
+
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+            printWindow.document.write(reportHtml);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => { // Timeout to allow assets to load
+                 printWindow.print();
+                 printWindow.close();
+            }, 500);
+            setIsPrintDialogOpen(false);
+        } else {
+            toast({ title: "Print Failed", description: "Please allow pop-ups for this site to print reports.", variant: "destructive" });
+        }
+    };
 
     return (
         <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -493,7 +614,7 @@ export default function SettingsPage() {
                     <CardHeader><CardTitle>Reporting</CardTitle><CardDescription>Generate and export reports.</CardDescription></CardHeader>
                     <CardContent className="space-y-4">
                         <div className="grid gap-2">
-                            <Label>Report Period</Label>
+                            <Label>Report Period (Excel)</Label>
                             <Popover>
                                 <PopoverTrigger asChild>
                                 <Button id="date" variant={"outline"} className={cn("w-full justify-start text-left font-normal", !dateRange && "text-muted-foreground")}>
@@ -506,21 +627,65 @@ export default function SettingsPage() {
                                 </PopoverContent>
                             </Popover>
                         </div>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button className="w-full">
-                                    <Download className="mr-2 h-4 w-4" />
-                                    Generate Report
-                                    <ChevronDown className="ml-auto h-4 w-4" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width]">
-                                <DropdownMenuItem onSelect={() => handleGenerateReport('all')}>Full Activity Report</DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => handleGenerateReport('sales')}>Sales Only</DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => handleGenerateReport('interactions')}>Interactions Only</DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => handleGenerateReport('returns')}>Stock Returns Only</DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                         <div className="flex gap-2">
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button className="w-full">
+                                        <Download className="mr-2 h-4 w-4" />
+                                        Export Excel
+                                        <ChevronDown className="ml-auto h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width]">
+                                    <DropdownMenuItem onSelect={() => handleGenerateReport('all')}>Full Activity Report</DropdownMenuItem>
+                                    <DropdownMenuItem onSelect={() => handleGenerateReport('sales')}>Sales Only</DropdownMenuItem>
+                                    <DropdownMenuItem onSelect={() => handleGenerateReport('interactions')}>Interactions Only</DropdownMenuItem>
+                                    <DropdownMenuItem onSelect={() => handleGenerateReport('returns')}>Stock Returns Only</DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <Dialog open={isPrintDialogOpen} onOpenChange={setIsPrintDialogOpen}>
+                                <DialogTrigger asChild>
+                                    <Button variant="outline"><Printer className="mr-2 h-4 w-4" /> Print</Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Print Report</DialogTitle>
+                                        <DialogDescription>Select the report type and date range to generate a printable document.</DialogDescription>
+                                    </DialogHeader>
+                                    <div className="space-y-4 py-4">
+                                        <div className="space-y-2">
+                                            <Label>Report Type</Label>
+                                            <Select value={printReportType} onValueChange={(value: ReportType) => setPrintReportType(value)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">Full Activity Report</SelectItem>
+                                                    <SelectItem value="sales">Sales Report</SelectItem>
+                                                    <SelectItem value="interactions">Interactions Report</SelectItem>
+                                                    <SelectItem value="returns">Stock Returns Report</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                         <div className="space-y-2">
+                                            <Label>Report Period</Label>
+                                            <Popover>
+                                                <PopoverTrigger asChild>
+                                                <Button id="print-date" variant={"outline"} className={cn("w-full justify-start text-left font-normal", !printDateRange && "text-muted-foreground")}>
+                                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                                    {printDateRange?.from ? (printDateRange.to ? (<>{format(printDateRange.from, "LLL dd, y")} - {format(printDateRange.to, "LLL dd, y")}</>) : (format(printDateRange.from, "LLL dd, y"))) : (<span>Pick a date</span>)}
+                                                </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-auto p-0" align="start">
+                                                <Calendar initialFocus mode="range" defaultMonth={printDateRange?.from} selected={printDateRange} onSelect={setPrintDateRange} numberOfMonths={2} />
+                                                </PopoverContent>
+                                            </Popover>
+                                        </div>
+                                    </div>
+                                    <DialogFooter>
+                                        <Button onClick={generatePrintableReport}><Printer className="mr-2 h-4 w-4" /> Generate & Print</Button>
+                                    </DialogFooter>
+                                </DialogContent>
+                            </Dialog>
+                         </div>
                     </CardContent>
                 </Card>
 
