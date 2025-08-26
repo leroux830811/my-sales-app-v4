@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useOrders } from '@/context/order-context';
@@ -10,13 +10,46 @@ import { useProducts } from '@/context/product-context';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
-import Link from 'next/link';
+import { PlusCircle, ShoppingCart, Search, ChevronsUpDown, Check, MinusCircle } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import type { Product } from '@/lib/data';
 
 export default function OrdersPage() {
-  const { orders } = useOrders();
+  const { orders, addOrder } = useOrders();
   const { customers } = useCustomers();
   const { products } = useProducts();
+  const { toast } = useToast();
+
+  const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(false);
+  const [isCustomerPopoverOpen, setIsCustomerPopoverOpen] = useState(false);
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
+  const [currentOrder, setCurrentOrder] = useState<Map<string, number>>(new Map());
+  const [productSearch, setProductSearch] = useState("");
 
   const getOrderTotal = (orderItems: Map<string, number>) => {
     let total = 0;
@@ -29,16 +62,189 @@ export default function OrdersPage() {
     return total;
   };
 
+  const handleUpdateItemQuantity = (productId: string, change: 'add' | 'remove') => {
+    const newOrder = new Map(currentOrder);
+    const currentQuantity = newOrder.get(productId) || 0;
+    
+    if (change === 'add') {
+      newOrder.set(productId, currentQuantity + 1);
+    } else {
+      if (currentQuantity > 1) {
+        newOrder.set(productId, currentQuantity - 1);
+      } else if (currentQuantity === 1) {
+        newOrder.delete(productId);
+      }
+    }
+    setCurrentOrder(newOrder);
+  };
+
+  const handleSendToWhatsApp = () => {
+    if (!selectedCustomerId) {
+        toast({ title: "No customer selected", variant: "destructive" });
+        return;
+    }
+    if (currentOrder.size === 0) {
+        toast({ title: "Order is empty", description: "Please add products to the order first.", variant: "destructive" });
+        return;
+    }
+
+    const customer = customers.find(c => c.id === selectedCustomerId);
+    if (!customer) {
+       toast({ title: "Invalid customer selected", variant: "destructive" });
+       return;
+    }
+
+    addOrder({
+        customerId: selectedCustomerId,
+        items: currentOrder,
+    });
+
+    const phoneNumber = "27826064648"; // IMPORTANT: Replace with the target WhatsApp number
+    let message = `*New Order for ${customer.name}*\n\n`;
+    currentOrder.forEach((quantity, productId) => {
+        const product = products.find(p => p.id === productId);
+        if(product) {
+            message += `- ${product.name} (${product.size}) x${quantity}\n`;
+        }
+    });
+    
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+
+    toast({ title: "Order Sent & Saved", description: "The order has been saved and formatted for WhatsApp." });
+    setCurrentOrder(new Map());
+    setSelectedCustomerId(null);
+    setIsOrderDialogOpen(false);
+  };
+
+  const filteredProducts = products.filter(product =>
+    (product.name || "").toLowerCase().includes(productSearch.toLowerCase())
+  );
+  
+  const selectedCustomer = customers.find(c => c.id === selectedCustomerId);
+
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
         <h2 className="text-3xl font-bold tracking-tight">Order History</h2>
-        <Link href="/route?tab=order">
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Place Order
-          </Button>
-        </Link>
+        <Dialog open={isOrderDialogOpen} onOpenChange={setIsOrderDialogOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Place Order
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col">
+            <DialogHeader>
+              <DialogTitle>Place a New Order</DialogTitle>
+              <DialogDescription>Select a customer and add products to create a new order.</DialogDescription>
+            </DialogHeader>
+            <div className="grid md:grid-cols-2 gap-6 flex-1 min-h-0">
+                <div className='space-y-4'>
+                    <h3 className="font-semibold">1. Select Customer</h3>
+                    <Popover open={isCustomerPopoverOpen} onOpenChange={setIsCustomerPopoverOpen}>
+                      <PopoverTrigger asChild>
+                        <Button variant="outline" role="combobox" className="w-full justify-between">
+                          {selectedCustomerId ? customers.find(c => c.id === selectedCustomerId)?.name : "Select customer..."}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                         <Command>
+                            <CommandInput placeholder="Search customer..." />
+                            <CommandList>
+                                <CommandEmpty>No customer found.</CommandEmpty>
+                                <CommandGroup>
+                                    {customers.map(customer => (
+                                    <CommandItem
+                                        key={customer.id}
+                                        value={customer.name}
+                                        onSelect={() => {
+                                            setSelectedCustomerId(customer.id);
+                                            setIsCustomerPopoverOpen(false);
+                                        }}
+                                    >
+                                        <Check className={cn("mr-2 h-4 w-4", selectedCustomerId === customer.id ? "opacity-100" : "opacity-0")}/>
+                                        {customer.name}
+                                    </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                    <Separator />
+                    <h3 className="font-semibold">2. Add Products</h3>
+                     <div className="relative mb-4">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            placeholder="Search products..."
+                            className="w-full pl-8"
+                            value={productSearch}
+                            onChange={(e) => setProductSearch(e.target.value)}
+                        />
+                    </div>
+                    <div className="space-y-4 max-h-80 overflow-y-auto pr-2">
+                        {filteredProducts.map(product => {
+                            const quantity = currentOrder.get(product.id) || 0;
+                            return (
+                                <div key={product.id} className="flex justify-between items-center">
+                                    <div>
+                                        <p className="font-medium">{product.name}</p>
+                                        <p className="text-sm text-muted-foreground">R{product.price.toFixed(2)} / {product.size}</p>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        {quantity > 0 && (
+                                            <>
+                                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleUpdateItemQuantity(product.id, 'remove')}><MinusCircle /></Button>
+                                                <span className="font-bold w-4 text-center">{quantity}</span>
+                                            </>
+                                        )}
+                                        <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => handleUpdateItemQuantity(product.id, 'add')}><PlusCircle /></Button>
+                                    </div>
+                                </div>
+                            )
+                        })}
+                        {filteredProducts.length === 0 && <p className="text-muted-foreground text-sm text-center py-4">No products found.</p>}
+                    </div>
+                </div>
+                <div className='bg-muted/50 rounded-lg p-6 flex flex-col'>
+                    <h3 className="font-semibold text-lg mb-4">Current Order Summary</h3>
+                    {selectedCustomer && (
+                        <div className='mb-4'>
+                            <p className="text-sm font-medium">Customer:</p>
+                            <p className="text-muted-foreground">{selectedCustomer.name}</p>
+                        </div>
+                    )}
+                    <Separator className='mb-4' />
+                    <div className="flex-1 space-y-2 overflow-y-auto">
+                        {Array.from(currentOrder.entries()).map(([productId, quantity]) => {
+                           const product = products.find(p => p.id === productId);
+                           if (!product) return null;
+                           return (
+                               <div key={productId} className="flex justify-between items-center text-sm">
+                                   <p>{product.name} <span className="text-muted-foreground">x{quantity}</span></p>
+                                   <p className="font-medium">R{(product.price * quantity).toFixed(2)}</p>
+                               </div>
+                           )
+                        })}
+                        {currentOrder.size === 0 && <p className="text-sm text-muted-foreground text-center pt-10">Your order is empty.</p>}
+                    </div>
+                     <Separator className='my-4' />
+                     <div className='flex justify-between items-center text-xl font-bold mt-auto'>
+                         <p>Total:</p>
+                         <p>R{getOrderTotal(currentOrder).toFixed(2)}</p>
+                     </div>
+                </div>
+            </div>
+            <DialogFooter className="pt-4">
+              <Button onClick={handleSendToWhatsApp} disabled={currentOrder.size === 0 || !selectedCustomerId}>
+                <ShoppingCart className="mr-2 h-4 w-4" /> Send to WhatsApp & Save Order
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {orders.length === 0 ? (
