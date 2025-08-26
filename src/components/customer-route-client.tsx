@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, Suspense } from "react";
+import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import {
   Popover,
@@ -53,7 +54,7 @@ interface CustomerRouteClientProps {
     mode: 'route' | 'all';
 }
 
-export default function CustomerRouteClient({ mode: initialMode }: CustomerRouteClientProps) {
+function CustomerRouteClientInternal({ mode: initialMode }: CustomerRouteClientProps) {
   const { customers, updateCustomerImage, updateCustomerAddress } = useCustomers();
   const { products } = useProducts();
   const { interactions, addInteraction } = useInteractions();
@@ -62,6 +63,9 @@ export default function CustomerRouteClient({ mode: initialMode }: CustomerRoute
   const { reminders } = useReminders();
   const { getTodaysRoute, markCustomerAsCompleted } = useRoute();
   const { addStockReturn } = useStockReturns();
+
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get('tab') || 'notes';
 
   const [mode, setMode] = useState(initialMode);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
@@ -78,6 +82,7 @@ export default function CustomerRouteClient({ mode: initialMode }: CustomerRoute
   const [cameraPurpose, setCameraPurpose] = useState<'storefront' | 'interaction' | null>(null);
   const [isClient, setIsClient] = useState(false);
   const [productChecklist, setProductChecklist] = useState<Map<string, boolean>>(new Map());
+  const [activeTab, setActiveTab] = useState(initialTab);
 
   useEffect(() => {
     setIsClient(true);
@@ -533,7 +538,7 @@ export default function CustomerRouteClient({ mode: initialMode }: CustomerRoute
                 <div className="md:col-span-2">
                      <Card>
                         <CardContent className="p-6">
-                            <Tabs defaultValue="notes">
+                            <Tabs value={activeTab} onValueChange={setActiveTab}>
                                 <TabsList className="grid w-full grid-cols-4">
                                     <TabsTrigger value="notes"><StickyNote className="mr-2"/> Interactions</TabsTrigger>
                                     <TabsTrigger value="competitor"><Zap className="mr-2"/> Comp Act</TabsTrigger>
@@ -708,3 +713,10 @@ export default function CustomerRouteClient({ mode: initialMode }: CustomerRoute
   );
 }
 
+export default function CustomerRouteClient(props: CustomerRouteClientProps) {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <CustomerRouteClientInternal {...props} />
+    </Suspense>
+  );
+}
