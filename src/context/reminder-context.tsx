@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect } from 'react';
 import type { Reminder } from '@/lib/data';
 import { reminders as initialReminders } from '@/lib/data';
 import useLocalStorage from '@/hooks/use-local-storage';
@@ -17,6 +17,18 @@ const ReminderContext = createContext<ReminderContextType | undefined>(undefined
 
 export function ReminderProvider({ children }: { children: ReactNode }) {
   const [reminders, setReminders] = useLocalStorage<Reminder[]>('reminders', initialReminders);
+
+   useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'reminders' && event.newValue) {
+        setReminders(JSON.parse(event.newValue));
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [setReminders]);
 
   const addReminder = (reminder: Omit<Reminder, 'id'>) => {
     const newReminder: Reminder = {

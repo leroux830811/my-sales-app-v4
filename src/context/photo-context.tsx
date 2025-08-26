@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
 
 export type GeneralPhoto = {
@@ -21,6 +21,18 @@ const PhotoContext = createContext<PhotoContextType | undefined>(undefined);
 
 export function PhotoProvider({ children }: { children: ReactNode }) {
   const [photos, setPhotos] = useLocalStorage<GeneralPhoto[]>('photos', []);
+
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'photos' && event.newValue) {
+        setPhotos(JSON.parse(event.newValue));
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [setPhotos]);
 
   const addPhoto = (imageDataUri: string, description?: string) => {
     const newPhoto: GeneralPhoto = {

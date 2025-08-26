@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect } from 'react';
 import type { Product } from '@/lib/data';
 import { products as initialProducts } from '@/lib/data';
 import useLocalStorage from '@/hooks/use-local-storage';
@@ -15,6 +15,18 @@ const ProductContext = createContext<ProductContextType | undefined>(undefined);
 
 export function ProductProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useLocalStorage<Product[]>('products', initialProducts);
+
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'products' && event.newValue) {
+        setProducts(JSON.parse(event.newValue));
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [setProducts]);
 
   return (
     <ProductContext.Provider value={{ products, setProducts }}>

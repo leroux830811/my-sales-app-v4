@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect } from 'react';
 import type { Interaction } from '@/lib/data';
 import { interactions as initialInteractions } from '@/lib/data';
 import useLocalStorage from '@/hooks/use-local-storage';
@@ -16,6 +16,18 @@ const InteractionContext = createContext<InteractionContextType | undefined>(und
 
 export function InteractionProvider({ children }: { children: ReactNode }) {
   const [interactions, setInteractions] = useLocalStorage<Interaction[]>('interactions', initialInteractions);
+
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'interactions' && event.newValue) {
+        setInteractions(JSON.parse(event.newValue));
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [setInteractions]);
 
   const addInteraction = (interaction: Omit<Interaction, 'id' | 'date'>) => {
     const newInteraction: Interaction = {

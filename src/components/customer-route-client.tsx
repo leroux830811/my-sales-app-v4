@@ -520,7 +520,7 @@ function CustomerRouteClientInternal({ mode: initialMode, initialTab }: Customer
                         <CardContent>
                             <div className="h-64 bg-muted rounded-md flex items-center justify-center relative mb-4">
                                 {selectedCustomer.storefrontImage ? (
-                                    <Image src={selectedCustomer.storefrontImage} alt="Store front" layout="fill" objectFit="cover" className="rounded-md"/>
+                                    <Image src={selectedCustomer.storefrontImage} alt="Store front" fill objectFit="cover" className="rounded-md"/>
                                 ) : (
                                     <p className="text-muted-foreground flex items-center gap-2"><MapPin className="h-4 w-4"/> Storefront Photo</p>
                                 )}
@@ -715,12 +715,15 @@ function CustomerRouteClientInternal({ mode: initialMode, initialTab }: Customer
 }
 
 export default function CustomerRouteClient(props: CustomerRouteClientProps) {
-    const searchParams = useSearchParams();
-    const initialTab = searchParams ? (searchParams.get('tab') || 'notes') : 'notes';
-  
     return (
       <Suspense fallback={<div>Loading...</div>}>
-        <CustomerRouteClientInternal {...props} initialTab={initialTab} />
+        <CustomerRouteClientWithSearchParams {...props} />
       </Suspense>
     );
   }
+  
+function CustomerRouteClientWithSearchParams(props: CustomerRouteClientProps) {
+    const searchParams = useSearchParams();
+    const initialTab = searchParams.get('tab') || 'notes';
+    return <CustomerRouteClientInternal {...props} initialTab={initialTab} />;
+}

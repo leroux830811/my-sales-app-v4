@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect } from 'react';
 import type { StockReturn } from '@/lib/data';
 import { stockReturns as initialStockReturns } from '@/lib/data';
 import useLocalStorage from '@/hooks/use-local-storage';
@@ -15,7 +15,7 @@ type StockReturnContextType = {
 const StockReturnContext = createContext<StockReturnContextType | undefined>(undefined);
 
 export function StockReturnProvider({ children }: { children: ReactNode }) {
-  const [stockReturns, setStockReturns] = useLocalStorage<StockReturn[]>('stockReturns', initialStockReturns.map(sr => ({...sr, items: new Map(sr.items)})));
+  const [stockReturns, setStockReturns] = useLocalStorage<StockReturn[]>('stockReturns', initialStockReturns);
 
   useEffect(() => {
     const handleStorageChange = (event: StorageEvent) => {

@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
+import React, { createContext, useContext, ReactNode, useCallback, useEffect } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { format } from 'date-fns';
 
@@ -27,6 +27,18 @@ const RouteContext = createContext<RouteContextType | undefined>(undefined);
 
 export function RouteProvider({ children }: { children: ReactNode }) {
   const [plannedRoutes, setPlannedRoutes] = useLocalStorage<PlannedRoutes>('plannedRoutes', {});
+
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'plannedRoutes' && event.newValue) {
+        setPlannedRoutes(JSON.parse(event.newValue));
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [setPlannedRoutes]);
 
   const getRouteForDate = useCallback((date: Date): RouteCustomer[] => {
     const dateKey = format(date, 'yyyy-MM-dd');

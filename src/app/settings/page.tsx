@@ -25,12 +25,23 @@ import { cn } from '@/lib/utils';
 import { DateRange } from 'react-day-picker';
 import { useStockReturns } from '@/context/stock-return-context';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle as AlertDialogTitleComponent } from '@/components/ui/alert-dialog';
 import { useRoute } from '@/context/route-context';
 import { usePhotos } from '@/context/photo-context';
 
 
 type ReportType = 'all' | 'sales' | 'interactions' | 'returns';
+
+const AlertDialogTitle = React.forwardRef<
+  React.ElementRef<typeof AlertDialogTitleComponent>,
+  React.ComponentPropsWithoutRef<typeof AlertDialogTitleComponent>
+>(({ children, ...props }, ref) => (
+  <AlertDialogTitleComponent ref={ref} {...props}>
+    {children}
+  </AlertDialogTitleComponent>
+));
+AlertDialogTitle.displayName = 'AlertDialogTitle';
+
 
 export default function SettingsPage() {
     const { customers, setCustomers } = useCustomers();

@@ -1,9 +1,10 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect } from 'react';
 import type { Order } from '@/lib/data';
 import { orders as initialOrders } from '@/lib/data';
+import useLocalStorage from '@/hooks/use-local-storage';
 
 type OrderContextType = {
   orders: Order[];
@@ -14,35 +15,23 @@ type OrderContextType = {
 const OrderContext = createContext<OrderContextType | undefined>(undefined);
 
 export function OrderProvider({ children }: { children: ReactNode }) {
-  const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const [orders, setOrders] = useLocalStorage<Order[]>('orders', initialOrders);
 
   useEffect(() => {
-    try {
-      const item = window.localStorage.getItem('orders');
-      if (item) {
-        const parsedOrders = JSON.parse(item).map((order: any) => ({
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'orders' && event.newValue) {
+         const parsedOrders = JSON.parse(event.newValue).map((order: any) => ({
             ...order,
             items: new Map(order.items)
         }));
         setOrders(parsedOrders);
       }
-    } catch (error) {
-      console.warn("Could not parse orders from localStorage", error);
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-        const ordersToStore = orders.map(order => ({
-            ...order,
-            items: Array.from(order.items.entries())
-        }));
-      window.localStorage.setItem('orders', JSON.stringify(ordersToStore));
-    } catch (error) {
-      console.warn("Could not save orders to localStorage", error);
-    }
-  }, [orders]);
-
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [setOrders]);
 
   const addOrder = (order: Omit<Order, 'id' | 'date'>) => {
     const newOrder: Order = {

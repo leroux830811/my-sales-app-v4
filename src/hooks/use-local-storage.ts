@@ -10,11 +10,17 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, Dispatch<SetState
     }
     try {
       const item = window.localStorage.getItem(key);
-      // Special handling for Maps stored as arrays of arrays
-      if (item && Array.isArray(JSON.parse(item)) && JSON.parse(item).every(i => Array.isArray(i) && i.length === 2)) {
-         return new Map(JSON.parse(item)) as T;
+      if (!item) return initialValue;
+
+      const parsed = JSON.parse(item);
+
+      // Handle Maps stored as arrays of [key, value] pairs
+      if (key.includes('orders') || key.includes('stockReturns')) {
+        return (parsed.map((entry: any) => ({ ...entry, items: new Map(entry.items) })) || []) as T;
       }
-      return item ? JSON.parse(item) : initialValue;
+      
+      return parsed;
+
     } catch (error) {
       console.warn(`Error reading localStorage key "${key}":`, error);
       return initialValue;
@@ -25,10 +31,17 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, Dispatch<SetState
     if (typeof window !== 'undefined') {
       try {
         let valueToStore = storedValue;
-        // Special handling to serialize Maps
-        if (storedValue instanceof Map) {
-            valueToStore = Array.from(storedValue.entries()) as T;
+        
+        // Handle Maps by converting them to arrays for serialization
+        if (Array.isArray(valueToStore) && valueToStore.some(item => item?.items instanceof Map)) {
+            valueToStore = valueToStore.map(item => {
+                if (item?.items instanceof Map) {
+                    return { ...item, items: Array.from(item.items.entries()) };
+                }
+                return item;
+            }) as T;
         }
+
         window.localStorage.setItem(key, JSON.stringify(valueToStore));
       } catch (error) {
         console.warn(`Error setting localStorage key "${key}":`, error);
