@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, Suspense } from "react";
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import {
@@ -54,7 +54,7 @@ interface CustomerRouteClientProps {
     mode: 'route' | 'all';
 }
 
-function CustomerRouteClient({ mode: initialMode }: CustomerRouteClientProps) {
+function CustomerRouteClientInternal({ mode: initialMode }: CustomerRouteClientProps) {
   const searchParams = useSearchParams();
   const initialTab = searchParams.get('tab') || 'notes';
 
@@ -445,6 +445,92 @@ function CustomerRouteClient({ mode: initialMode }: CustomerRouteClientProps) {
 
   return (
     <div>
+      <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
+        <DialogContent className="max-w-3xl">
+            <DialogHeader>
+                <DialogTitle>{cameraPurpose === 'storefront' ? 'Take Storefront Photo' : 'Take Interaction Photo'}</DialogTitle>
+                <DialogDescription>
+                    {cameraPurpose === 'storefront' ? "Take a clear photo of the customer's storefront." : 'Capture a photo related to your interaction.'}
+                </DialogDescription>
+            </DialogHeader>
+            <CameraCapture onCapture={handleSavePhoto} />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isCalculatorOpen} onOpenChange={setIsCalculatorOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Margin Calculator</DialogTitle>
+                <DialogDescription>
+                    Quickly calculate your margin and markup for a product.
+                </DialogDescription>
+            </DialogHeader>
+                <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="cost-price" className="text-right">
+                        Cost Price
+                    </Label>
+                    <Input
+                        id="cost-price"
+                        type="number"
+                        value={costPrice}
+                        onChange={(e) => setCostPrice(e.target.value)}
+                        className="col-span-3"
+                        placeholder="e.g., 100.00"
+                    />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="selling-price" className="text-right">
+                        Selling Price
+                    </Label>
+                    <Input
+                        id="selling-price"
+                        type="number"
+                        value={sellingPrice}
+                        onChange={(e) => setSellingPrice(e.target.value)}
+                        className="col-span-3"
+                        placeholder="e.g., 150.00"
+                    />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="deal-percentage" className="text-right">
+                        Deal %
+                    </Label>
+                    <Input
+                        id="deal-percentage"
+                        type="number"
+                        value={dealPercentage}
+                        onChange={(e) => setDealPercentage(e.target.value)}
+                        className="col-span-3"
+                        placeholder="e.g., 5"
+                    />
+                </div>
+                <Separator />
+                {dealPrice > 0 && (
+                    <>
+                        <div className="flex justify-between items-center text-base">
+                            <span className="text-muted-foreground">New Deal Price:</span>
+                            <span className="font-bold text-primary">R{dealPrice.toFixed(2)}</span>
+                        </div>
+                        <Separator />
+                    </>
+                )}
+                <div className="mt-4 space-y-4 text-sm">
+                    <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">Margin Amount:</span>
+                        <span className="font-bold">R{margin.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">Margin %:</span>
+                        <span className="font-bold">{marginPercentage.toFixed(2)}%</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">Markup %:</span>
+                        <span className="font-bold">{markupPercentage.toFixed(2)}%</span>
+                    </div>
+                </div>
+            </div>
+        </DialogContent>
+      </Dialog>
       <div className="flex items-center justify-between space-y-2 mb-4">
         <div className="flex items-center gap-4">
             <h2 className="text-3xl font-bold tracking-tight">Start Call</h2>
@@ -574,20 +660,9 @@ function CustomerRouteClient({ mode: initialMode }: CustomerRouteClientProps) {
                             <Navigation className="h-4 w-4"/> 
                             {selectedCustomer.address}
                         </p>
-                        <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
-                          <DialogTrigger asChild>
-                            <Button className="w-full" onClick={() => { setIsCameraOpen(true); setCameraPurpose('storefront'); }}><Camera className="mr-2 h-4 w-4"/> Take Storefront Photo</Button>
-                          </DialogTrigger>
-                          <DialogContent className="max-w-3xl">
-                                <DialogHeader>
-                                    <DialogTitle>{cameraPurpose === 'storefront' ? 'Take Storefront Photo' : 'Take Interaction Photo'}</DialogTitle>
-                                    <DialogDescription>
-                                        {cameraPurpose === 'storefront' ? "Take a clear photo of the customer's storefront." : 'Capture a photo related to your interaction.'}
-                                    </DialogDescription>
-                                </DialogHeader>
-                                <CameraCapture onCapture={handleSavePhoto} />
-                            </DialogContent>
-                        </Dialog>
+                        
+                        <Button className="w-full" onClick={() => { setIsCameraOpen(true); setCameraPurpose('storefront'); }}><Camera className="mr-2 h-4 w-4"/> Take Storefront Photo</Button>
+                        
                         <Button className="w-full" variant="outline" onClick={handlePinLocation}><MapPin className="mr-2 h-4 w-4"/> Pin Location</Button>
                     </CardContent>
                 </Card>
@@ -641,19 +716,13 @@ function CustomerRouteClient({ mode: initialMode }: CustomerRouteClientProps) {
                                         <Separator className="my-4"/>
                                     <div className="flex gap-2">
                                         <Button size="sm" onClick={() => handleSaveNote('Meeting', noteText, setNoteText)}>Save Note</Button>
-                                        <Dialog open={isCameraOpen && cameraPurpose === 'interaction'} onOpenChange={(isOpen) => !isOpen && setIsCameraOpen(false)}>
-                                            <DialogTrigger asChild>
-                                                <Button size="sm" variant="outline" onClick={() => {setIsCameraOpen(true); setCameraPurpose('interaction');}}>
-                                                    <Camera className="mr-2 h-4 w-4"/>
-                                                    Add Photo
-                                                </Button>
-                                            </DialogTrigger>
-                                        </Dialog>
-                                        <Dialog open={isCalculatorOpen} onOpenChange={setIsCalculatorOpen}>
-                                            <DialogTrigger asChild>
-                                                <Button size="sm" variant="outline" onClick={() => setIsCalculatorOpen(true)}><Calculator className="mr-2 h-4 w-4"/> Margin Calculator</Button>
-                                            </DialogTrigger>
-                                        </Dialog>
+                                        
+                                        <Button size="sm" variant="outline" onClick={() => {setIsCameraOpen(true); setCameraPurpose('interaction');}}>
+                                            <Camera className="mr-2 h-4 w-4"/>
+                                            Add Photo
+                                        </Button>
+                                        
+                                        <Button size="sm" variant="outline" onClick={() => setIsCalculatorOpen(true)}><Calculator className="mr-2 h-4 w-4"/> Margin Calculator</Button>
                                     </div>
                                 </div>
                                 <Separator className="my-6"/>
@@ -750,90 +819,6 @@ function CustomerRouteClient({ mode: initialMode }: CustomerRouteClientProps) {
                     </CardContent>
                     </Card>
             </div>
-
-            <DialogContent className="max-w-3xl">
-                <DialogHeader>
-                    <DialogTitle>{cameraPurpose === 'storefront' ? 'Take Storefront Photo' : 'Take Interaction Photo'}</DialogTitle>
-                    <DialogDescription>
-                        {cameraPurpose === 'storefront' ? "Take a clear photo of the customer's storefront." : 'Capture a photo related to your interaction.'}
-                    </DialogDescription>
-                </DialogHeader>
-                <CameraCapture onCapture={handleSavePhoto} />
-            </DialogContent>
-
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Margin Calculator</DialogTitle>
-                    <DialogDescription>
-                        Quickly calculate your margin and markup for a product.
-                    </DialogDescription>
-                </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="cost-price" className="text-right">
-                            Cost Price
-                        </Label>
-                        <Input
-                            id="cost-price"
-                            type="number"
-                            value={costPrice}
-                            onChange={(e) => setCostPrice(e.target.value)}
-                            className="col-span-3"
-                            placeholder="e.g., 100.00"
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="selling-price" className="text-right">
-                            Selling Price
-                        </Label>
-                        <Input
-                            id="selling-price"
-                            type="number"
-                            value={sellingPrice}
-                            onChange={(e) => setSellingPrice(e.target.value)}
-                            className="col-span-3"
-                            placeholder="e.g., 150.00"
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="deal-percentage" className="text-right">
-                            Deal %
-                        </Label>
-                        <Input
-                            id="deal-percentage"
-                            type="number"
-                            value={dealPercentage}
-                            onChange={(e) => setDealPercentage(e.target.value)}
-                            className="col-span-3"
-                            placeholder="e.g., 5"
-                        />
-                    </div>
-                    <Separator />
-                    {dealPrice > 0 && (
-                        <>
-                            <div className="flex justify-between items-center text-base">
-                                <span className="text-muted-foreground">New Deal Price:</span>
-                                <span className="font-bold text-primary">R{dealPrice.toFixed(2)}</span>
-                            </div>
-                            <Separator />
-                        </>
-                    )}
-                    <div className="mt-4 space-y-4 text-sm">
-                        <div className="flex justify-between items-center">
-                            <span className="text-muted-foreground">Margin Amount:</span>
-                            <span className="font-bold">R{margin.toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                            <span className="text-muted-foreground">Margin %:</span>
-                            <span className="font-bold">{marginPercentage.toFixed(2)}%</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                            <span className="text-muted-foreground">Markup %:</span>
-                            <span className="font-bold">{markupPercentage.toFixed(2)}%</span>
-                        </div>
-                    </div>
-                </div>
-            </DialogContent>
         </div>
       )}
        {!selectedCustomer && (
@@ -851,4 +836,12 @@ function CustomerRouteClient({ mode: initialMode }: CustomerRouteClientProps) {
   );
 }
 
-export default CustomerRouteClient;
+
+// The new wrapper component to safely handle searchParams
+export default function CustomerRouteClient() {
+  return (
+    <Suspense fallback={<div>Loading Route...</div>}>
+      <CustomerRouteClientInternal mode="route" />
+    </Suspense>
+  )
+}
