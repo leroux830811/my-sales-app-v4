@@ -548,285 +548,293 @@ function CustomerRouteClient({ mode: initialMode }: CustomerRouteClientProps) {
       </Card>
       
       {selectedCustomer && (
-        <Dialog open={isCameraOpen || isCalculatorOpen} onOpenChange={(isOpen) => {
-            if (isCameraOpen && !isOpen) setIsCameraOpen(false);
-            if (isCalculatorOpen && !isOpen) setIsCalculatorOpen(false);
-        }}>
-            <div className="grid md:grid-cols-3 gap-6">
-                <div className="md:col-span-1">
+        <div className="grid md:grid-cols-3 gap-6">
+            <div className="md:col-span-1">
+                <Card>
+                    <CardHeader className="flex flex-row items-center gap-4">
+                        <Avatar className="h-16 w-16">
+                            <AvatarImage src={`https://placehold.co/64x64.png?text=${selectedCustomer.name.charAt(0)}`} />
+                            <AvatarFallback>{selectedCustomer.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <CardTitle className="text-xl">{selectedCustomer.name}</CardTitle>
+                            <CardDescription>{selectedCustomer.contactPerson}</CardDescription>
+                            <p className="text-sm text-muted-foreground pt-1">{selectedCustomer.email}</p>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                        <div className="h-64 bg-muted rounded-md flex items-center justify-center relative">
+                            {selectedCustomer.storefrontImage ? (
+                                <Image src={selectedCustomer.storefrontImage} alt="Store front" fill objectFit="cover" className="rounded-md"/>
+                            ) : (
+                                <p className="text-muted-foreground flex items-center gap-2"><MapPin className="h-4 w-4"/> Storefront Photo</p>
+                            )}
+                        </div>
+                        <p className="text-sm text-muted-foreground flex items-center gap-2 !mb-4">
+                            <Navigation className="h-4 w-4"/> 
+                            {selectedCustomer.address}
+                        </p>
+                        <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
+                          <DialogTrigger asChild>
+                            <Button className="w-full" onClick={() => { setIsCameraOpen(true); setCameraPurpose('storefront'); }}><Camera className="mr-2 h-4 w-4"/> Take Storefront Photo</Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-3xl">
+                                <DialogHeader>
+                                    <DialogTitle>{cameraPurpose === 'storefront' ? 'Take Storefront Photo' : 'Take Interaction Photo'}</DialogTitle>
+                                    <DialogDescription>
+                                        {cameraPurpose === 'storefront' ? "Take a clear photo of the customer's storefront." : 'Capture a photo related to your interaction.'}
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <CameraCapture onCapture={handleSavePhoto} />
+                            </DialogContent>
+                        </Dialog>
+                        <Button className="w-full" variant="outline" onClick={handlePinLocation}><MapPin className="mr-2 h-4 w-4"/> Pin Location</Button>
+                    </CardContent>
+                </Card>
+            </div>
+            <div className="md:col-span-2">
                     <Card>
-                        <CardHeader className="flex flex-row items-center gap-4">
-                            <Avatar className="h-16 w-16">
-                                <AvatarImage src={`https://placehold.co/64x64.png?text=${selectedCustomer.name.charAt(0)}`} />
-                                <AvatarFallback>{selectedCustomer.name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <CardTitle className="text-xl">{selectedCustomer.name}</CardTitle>
-                                <CardDescription>{selectedCustomer.contactPerson}</CardDescription>
-                                <p className="text-sm text-muted-foreground pt-1">{selectedCustomer.email}</p>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                            <div className="h-64 bg-muted rounded-md flex items-center justify-center relative">
-                                {selectedCustomer.storefrontImage ? (
-                                    <Image src={selectedCustomer.storefrontImage} alt="Store front" fill objectFit="cover" className="rounded-md"/>
-                                ) : (
-                                    <p className="text-muted-foreground flex items-center gap-2"><MapPin className="h-4 w-4"/> Storefront Photo</p>
-                                )}
-                            </div>
-                            <p className="text-sm text-muted-foreground flex items-center gap-2 !mb-4">
-                                <Navigation className="h-4 w-4"/> 
-                                {selectedCustomer.address}
-                            </p>
-                             <DialogTrigger asChild>
-                                <Button className="w-full" onClick={() => { setIsCameraOpen(true); setCameraPurpose('storefront'); }}><Camera className="mr-2 h-4 w-4"/> Take Storefront Photo</Button>
-                            </DialogTrigger>
-                             <Button className="w-full" variant="outline" onClick={handlePinLocation}><MapPin className="mr-2 h-4 w-4"/> Pin Location</Button>
-                        </CardContent>
-                    </Card>
-                </div>
-                <div className="md:col-span-2">
-                     <Card>
-                        <CardContent className="p-6">
-                            <Tabs value={activeTab} onValueChange={setActiveTab}>
-                                <TabsList className="grid w-full grid-cols-4">
-                                    <TabsTrigger value="notes"><StickyNote className="mr-2"/> Interactions</TabsTrigger>
-                                    <TabsTrigger value="competitor"><Zap className="mr-2"/> Comp Act</TabsTrigger>
-                                    <TabsTrigger value="order"><Package className="mr-2"/> Place Order</TabsTrigger>
-                                    <TabsTrigger value="return"><Undo2 className="mr-2"/> Stock Return</TabsTrigger>
-                                </TabsList>
-                                <TabsContent value="notes">
-                                    <div className="mt-4">
-                                        <h3 className="font-semibold mb-2">Log New Interaction</h3>
-                                        <Textarea 
-                                          placeholder={`Add a note about ${selectedCustomer.name}...`} 
-                                          className="mb-2"
-                                          value={noteText}
-                                          onChange={(e) => setNoteText(e.target.value)}
+                    <CardContent className="p-6">
+                        <Tabs value={activeTab} onValueChange={setActiveTab}>
+                            <TabsList className="grid w-full grid-cols-4">
+                                <TabsTrigger value="notes"><StickyNote className="mr-2"/> Interactions</TabsTrigger>
+                                <TabsTrigger value="competitor"><Zap className="mr-2"/> Comp Act</TabsTrigger>
+                                <TabsTrigger value="order"><Package className="mr-2"/> Place Order</TabsTrigger>
+                                <TabsTrigger value="return"><Undo2 className="mr-2"/> Stock Return</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="notes">
+                                <div className="mt-4">
+                                    <h3 className="font-semibold mb-2">Log New Interaction</h3>
+                                    <Textarea 
+                                        placeholder={`Add a note about ${selectedCustomer.name}...`} 
+                                        className="mb-2"
+                                        value={noteText}
+                                        onChange={(e) => setNoteText(e.target.value)}
+                                    />
+                                    <Separator className="my-4"/>
+                                    <h3 className="font-semibold mb-2">Product Checklist</h3>
+                                        <div className="relative mb-2">
+                                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                        <Input
+                                            type="search"
+                                            placeholder="Search product list..."
+                                            className="w-full pl-8 h-9"
+                                            value={checklistProductSearch}
+                                            onChange={(e) => setChecklistProductSearch(e.target.value)}
                                         />
-                                        <Separator className="my-4"/>
-                                        <h3 className="font-semibold mb-2">Product Checklist</h3>
-                                         <div className="relative mb-2">
-                                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                                            <Input
-                                                type="search"
-                                                placeholder="Search product list..."
-                                                className="w-full pl-8 h-9"
-                                                value={checklistProductSearch}
-                                                onChange={(e) => setChecklistProductSearch(e.target.value)}
-                                            />
+                                    </div>
+                                    <ScrollArea className="h-40 border rounded-md p-4">
+                                        <div className="space-y-3">
+                                            {filteredChecklistProducts.map(product => (
+                                                    <div key={product.id} className="flex items-center space-x-2">
+                                                    <Checkbox 
+                                                        id={`product-${product.id}`} 
+                                                        checked={productChecklist.get(product.id) || false}
+                                                        onCheckedChange={(checked) => handleProductChecklistChange(product.id, !!checked)}
+                                                    />
+                                                    <Label htmlFor={`product-${product.id}`} className="font-normal cursor-pointer">{product.name} ({product.size})</Label>
+                                                </div>
+                                            ))}
+                                            {filteredChecklistProducts.length === 0 && <p className="text-muted-foreground text-sm text-center py-4">No products found.</p>}
                                         </div>
-                                        <ScrollArea className="h-40 border rounded-md p-4">
-                                            <div className="space-y-3">
-                                                {filteredChecklistProducts.map(product => (
-                                                     <div key={product.id} className="flex items-center space-x-2">
-                                                        <Checkbox 
-                                                            id={`product-${product.id}`} 
-                                                            checked={productChecklist.get(product.id) || false}
-                                                            onCheckedChange={(checked) => handleProductChecklistChange(product.id, !!checked)}
-                                                        />
-                                                        <Label htmlFor={`product-${product.id}`} className="font-normal cursor-pointer">{product.name} ({product.size})</Label>
-                                                    </div>
-                                                ))}
-                                                {filteredChecklistProducts.length === 0 && <p className="text-muted-foreground text-sm text-center py-4">No products found.</p>}
-                                            </div>
-                                        </ScrollArea>
-                                         <Separator className="my-4"/>
-                                        <div className="flex gap-2">
-                                            <Button size="sm" onClick={() => handleSaveNote('Meeting', noteText, setNoteText)}>Save Note</Button>
+                                    </ScrollArea>
+                                        <Separator className="my-4"/>
+                                    <div className="flex gap-2">
+                                        <Button size="sm" onClick={() => handleSaveNote('Meeting', noteText, setNoteText)}>Save Note</Button>
+                                        <Dialog open={isCameraOpen && cameraPurpose === 'interaction'} onOpenChange={(isOpen) => !isOpen && setIsCameraOpen(false)}>
                                             <DialogTrigger asChild>
                                                 <Button size="sm" variant="outline" onClick={() => {setIsCameraOpen(true); setCameraPurpose('interaction');}}>
                                                     <Camera className="mr-2 h-4 w-4"/>
                                                     Add Photo
                                                 </Button>
                                             </DialogTrigger>
+                                        </Dialog>
+                                        <Dialog open={isCalculatorOpen} onOpenChange={setIsCalculatorOpen}>
                                             <DialogTrigger asChild>
                                                 <Button size="sm" variant="outline" onClick={() => setIsCalculatorOpen(true)}><Calculator className="mr-2 h-4 w-4"/> Margin Calculator</Button>
                                             </DialogTrigger>
-                                        </div>
+                                        </Dialog>
                                     </div>
-                                    <Separator className="my-6"/>
-                                    <div>
-                                        <h3 className="font-semibold mb-4">Past Interactions</h3>
-                                        <div className="space-y-4">
-                                            {customerInteractions.filter(i => i.type !== 'Competitor Activity').map(interaction => (
-                                                <div key={interaction.id} className="text-sm">
-                                                    <p className="font-medium">{format(new Date(interaction.date), "PPP")} - {interaction.type}</p>
-                                                    <p className="text-muted-foreground whitespace-pre-wrap pl-2 border-l-2 ml-2 mt-1">{interaction.notes}</p>
-                                                </div>
-                                            ))}
-                                             {customerInteractions.filter(i => i.type !== 'Competitor Activity').length === 0 && <p className="text-muted-foreground text-sm">No past interactions logged.</p>}
-                                        </div>
-                                    </div>
-                                </TabsContent>
-                                <TabsContent value="competitor">
-                                     <div className="mt-4">
-                                        <h3 className="font-semibold mb-2">Log Competitor Activity</h3>
-                                        <Textarea 
-                                          placeholder={`Add a note about competitor activity at ${selectedCustomer.name}...`} 
-                                          className="mb-2"
-                                          value={competitorNoteText}
-                                          onChange={(e) => setCompetitorNoteText(e.target.value)}
-                                        />
-                                        <div className="flex gap-2">
-                                            <Button size="sm" onClick={() => handleSaveNote('Competitor Activity', competitorNoteText, setCompetitorNoteText)}>Save Note</Button>
-                                        </div>
-                                    </div>
-                                    <Separator className="my-6"/>
-                                    <div>
-                                        <h3 className="font-semibold mb-4">Past Competitor Activity</h3>
-                                        <div className="space-y-4">
-                                            {customerInteractions.filter(i => i.type === 'Competitor Activity').map(interaction => (
-                                                <div key={interaction.id} className="text-sm">
-                                                    <p className="font-medium">{format(new Date(interaction.date), "PPP")}</p>
-                                                    <p className="text-muted-foreground pl-2 border-l-2 ml-2 mt-1">{interaction.notes}</p>
-                                                </div>
-                                            ))}
-                                             {customerInteractions.filter(i => i.type === 'Competitor Activity').length === 0 && <p className="text-muted-foreground text-sm">No past competitor activity logged.</p>}
-                                        </div>
-                                    </div>
-                                </TabsContent>
-                                <TabsContent value="order">
-                                    <div className="mt-4">
-                                         <div className="relative mb-4">
-                                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                                            <Input
-                                                type="search"
-                                                placeholder="Search products..."
-                                                className="w-full pl-8"
-                                                value={productSearch}
-                                                onChange={(e) => setProductSearch(e.target.value)}
-                                            />
-                                        </div>
-                                         <h3 className="font-semibold mb-4">Product List</h3>
-                                         {renderProductList(order, setOrder)}
-                                         <Separator className="my-6"/>
-                                         <Button className="w-full" onClick={handleSendToWhatsApp} disabled={order.size === 0}>
-                                            <ShoppingCart className="mr-2 h-4 w-4" /> Send to WhatsApp & Save Order
-                                         </Button>
-                                    </div>
-                                </TabsContent>
-                                <TabsContent value="return">
-                                    <div className="mt-4">
-                                         <div className="relative mb-4">
-                                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                                            <Input
-                                                type="search"
-                                                placeholder="Search products..."
-                                                className="w-full pl-8"
-                                                value={productSearch}
-                                                onChange={(e) => setProductSearch(e.target.value)}
-                                            />
-                                        </div>
-                                         <h3 className="font-semibold mb-4">Product List</h3>
-                                         {renderProductList(stockReturnItems, setStockReturnItems)}
-                                         <Separator className="my-6"/>
-                                          <div className="space-y-2 mb-4">
-                                            <Label htmlFor="return-reason">Reason for Return</Label>
-                                            <Input 
-                                                id="return-reason" 
-                                                placeholder="e.g., Damaged, Expired" 
-                                                value={stockReturnReason} 
-                                                onChange={(e) => setStockReturnReason(e.target.value)} 
-                                            />
-                                        </div>
-                                         <Button className="w-full" onClick={handleProcessReturn} disabled={stockReturnItems.size === 0}>
-                                            <Undo2 className="mr-2 h-4 w-4" /> Process Return & Send Credit
-                                         </Button>
-                                    </div>
-                                </TabsContent>
-                            </Tabs>
-                        </CardContent>
-                     </Card>
-                </div>
-            </div>
-            {isCameraOpen && (
-                <DialogContent className="max-w-3xl">
-                    <DialogHeader>
-                        <DialogTitle>{cameraPurpose === 'storefront' ? 'Take Storefront Photo' : 'Take Interaction Photo'}</DialogTitle>
-                        <DialogDescription>
-                            {cameraPurpose === 'storefront' ? "Take a clear photo of the customer's storefront." : 'Capture a photo related to your interaction.'}
-                        </DialogDescription>
-                    </DialogHeader>
-                    <CameraCapture onCapture={handleSavePhoto} />
-                </DialogContent>
-            )}
-             {isCalculatorOpen && (
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Margin Calculator</DialogTitle>
-                        <DialogDescription>
-                            Quickly calculate your margin and markup for a product.
-                        </DialogDescription>
-                    </DialogHeader>
-                     <div className="grid gap-4 py-4">
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="cost-price" className="text-right">
-                                Cost Price
-                            </Label>
-                            <Input
-                                id="cost-price"
-                                type="number"
-                                value={costPrice}
-                                onChange={(e) => setCostPrice(e.target.value)}
-                                className="col-span-3"
-                                placeholder="e.g., 100.00"
-                            />
-                        </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="selling-price" className="text-right">
-                                Selling Price
-                            </Label>
-                            <Input
-                                id="selling-price"
-                                type="number"
-                                value={sellingPrice}
-                                onChange={(e) => setSellingPrice(e.target.value)}
-                                className="col-span-3"
-                                placeholder="e.g., 150.00"
-                            />
-                        </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="deal-percentage" className="text-right">
-                                Deal %
-                            </Label>
-                            <Input
-                                id="deal-percentage"
-                                type="number"
-                                value={dealPercentage}
-                                onChange={(e) => setDealPercentage(e.target.value)}
-                                className="col-span-3"
-                                placeholder="e.g., 5"
-                            />
-                        </div>
-                        <Separator />
-                        {dealPrice > 0 && (
-                            <>
-                                <div className="flex justify-between items-center text-base">
-                                    <span className="text-muted-foreground">New Deal Price:</span>
-                                    <span className="font-bold text-primary">R{dealPrice.toFixed(2)}</span>
                                 </div>
-                                <Separator />
-                            </>
-                        )}
-                        <div className="mt-4 space-y-4 text-sm">
-                            <div className="flex justify-between items-center">
-                                <span className="text-muted-foreground">Margin Amount:</span>
-                                <span className="font-bold">R{margin.toFixed(2)}</span>
+                                <Separator className="my-6"/>
+                                <div>
+                                    <h3 className="font-semibold mb-4">Past Interactions</h3>
+                                    <div className="space-y-4">
+                                        {customerInteractions.filter(i => i.type !== 'Competitor Activity').map(interaction => (
+                                            <div key={interaction.id} className="text-sm">
+                                                <p className="font-medium">{format(new Date(interaction.date), "PPP")} - {interaction.type}</p>
+                                                <p className="text-muted-foreground whitespace-pre-wrap pl-2 border-l-2 ml-2 mt-1">{interaction.notes}</p>
+                                            </div>
+                                        ))}
+                                            {customerInteractions.filter(i => i.type !== 'Competitor Activity').length === 0 && <p className="text-muted-foreground text-sm">No past interactions logged.</p>}
+                                    </div>
+                                </div>
+                            </TabsContent>
+                            <TabsContent value="competitor">
+                                    <div className="mt-4">
+                                    <h3 className="font-semibold mb-2">Log Competitor Activity</h3>
+                                    <Textarea 
+                                        placeholder={`Add a note about competitor activity at ${selectedCustomer.name}...`} 
+                                        className="mb-2"
+                                        value={competitorNoteText}
+                                        onChange={(e) => setCompetitorNoteText(e.target.value)}
+                                    />
+                                    <div className="flex gap-2">
+                                        <Button size="sm" onClick={() => handleSaveNote('Competitor Activity', competitorNoteText, setCompetitorNoteText)}>Save Note</Button>
+                                    </div>
+                                </div>
+                                <Separator className="my-6"/>
+                                <div>
+                                    <h3 className="font-semibold mb-4">Past Competitor Activity</h3>
+                                    <div className="space-y-4">
+                                        {customerInteractions.filter(i => i.type === 'Competitor Activity').map(interaction => (
+                                            <div key={interaction.id} className="text-sm">
+                                                <p className="font-medium">{format(new Date(interaction.date), "PPP")}</p>
+                                                <p className="text-muted-foreground pl-2 border-l-2 ml-2 mt-1">{interaction.notes}</p>
+                                            </div>
+                                        ))}
+                                            {customerInteractions.filter(i => i.type === 'Competitor Activity').length === 0 && <p className="text-muted-foreground text-sm">No past competitor activity logged.</p>}
+                                    </div>
+                                </div>
+                            </TabsContent>
+                            <TabsContent value="order">
+                                <div className="mt-4">
+                                        <div className="relative mb-4">
+                                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                        <Input
+                                            type="search"
+                                            placeholder="Search products..."
+                                            className="w-full pl-8"
+                                            value={productSearch}
+                                            onChange={(e) => setProductSearch(e.target.value)}
+                                        />
+                                    </div>
+                                        <h3 className="font-semibold mb-4">Product List</h3>
+                                        {renderProductList(order, setOrder)}
+                                        <Separator className="my-6"/>
+                                        <Button className="w-full" onClick={handleSendToWhatsApp} disabled={order.size === 0}>
+                                        <ShoppingCart className="mr-2 h-4 w-4" /> Send to WhatsApp & Save Order
+                                        </Button>
+                                </div>
+                            </TabsContent>
+                            <TabsContent value="return">
+                                <div className="mt-4">
+                                        <div className="relative mb-4">
+                                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                        <Input
+                                            type="search"
+                                            placeholder="Search products..."
+                                            className="w-full pl-8"
+                                            value={productSearch}
+                                            onChange={(e) => setProductSearch(e.target.value)}
+                                        />
+                                    </div>
+                                        <h3 className="font-semibold mb-4">Product List</h3>
+                                        {renderProductList(stockReturnItems, setStockReturnItems)}
+                                        <Separator className="my-6"/>
+                                        <div className="space-y-2 mb-4">
+                                        <Label htmlFor="return-reason">Reason for Return</Label>
+                                        <Input 
+                                            id="return-reason" 
+                                            placeholder="e.g., Damaged, Expired" 
+                                            value={stockReturnReason} 
+                                            onChange={(e) => setStockReturnReason(e.target.value)} 
+                                        />
+                                    </div>
+                                        <Button className="w-full" onClick={handleProcessReturn} disabled={stockReturnItems.size === 0}>
+                                        <Undo2 className="mr-2 h-4 w-4" /> Process Return & Send Credit
+                                        </Button>
+                                </div>
+                            </TabsContent>
+                        </Tabs>
+                    </CardContent>
+                    </Card>
+            </div>
+
+            <DialogContent className="max-w-3xl">
+                <DialogHeader>
+                    <DialogTitle>{cameraPurpose === 'storefront' ? 'Take Storefront Photo' : 'Take Interaction Photo'}</DialogTitle>
+                    <DialogDescription>
+                        {cameraPurpose === 'storefront' ? "Take a clear photo of the customer's storefront." : 'Capture a photo related to your interaction.'}
+                    </DialogDescription>
+                </DialogHeader>
+                <CameraCapture onCapture={handleSavePhoto} />
+            </DialogContent>
+
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Margin Calculator</DialogTitle>
+                    <DialogDescription>
+                        Quickly calculate your margin and markup for a product.
+                    </DialogDescription>
+                </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="cost-price" className="text-right">
+                            Cost Price
+                        </Label>
+                        <Input
+                            id="cost-price"
+                            type="number"
+                            value={costPrice}
+                            onChange={(e) => setCostPrice(e.target.value)}
+                            className="col-span-3"
+                            placeholder="e.g., 100.00"
+                        />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="selling-price" className="text-right">
+                            Selling Price
+                        </Label>
+                        <Input
+                            id="selling-price"
+                            type="number"
+                            value={sellingPrice}
+                            onChange={(e) => setSellingPrice(e.target.value)}
+                            className="col-span-3"
+                            placeholder="e.g., 150.00"
+                        />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="deal-percentage" className="text-right">
+                            Deal %
+                        </Label>
+                        <Input
+                            id="deal-percentage"
+                            type="number"
+                            value={dealPercentage}
+                            onChange={(e) => setDealPercentage(e.target.value)}
+                            className="col-span-3"
+                            placeholder="e.g., 5"
+                        />
+                    </div>
+                    <Separator />
+                    {dealPrice > 0 && (
+                        <>
+                            <div className="flex justify-between items-center text-base">
+                                <span className="text-muted-foreground">New Deal Price:</span>
+                                <span className="font-bold text-primary">R{dealPrice.toFixed(2)}</span>
                             </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-muted-foreground">Margin %:</span>
-                                <span className="font-bold">{marginPercentage.toFixed(2)}%</span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-muted-foreground">Markup %:</span>
-                                <span className="font-bold">{markupPercentage.toFixed(2)}%</span>
-                            </div>
+                            <Separator />
+                        </>
+                    )}
+                    <div className="mt-4 space-y-4 text-sm">
+                        <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground">Margin Amount:</span>
+                            <span className="font-bold">R{margin.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground">Margin %:</span>
+                            <span className="font-bold">{marginPercentage.toFixed(2)}%</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground">Markup %:</span>
+                            <span className="font-bold">{markupPercentage.toFixed(2)}%</span>
                         </div>
                     </div>
-                </DialogContent>
-            )}
-        </Dialog>
+                </div>
+            </DialogContent>
+        </div>
       )}
        {!selectedCustomer && (
             <Card className="flex items-center justify-center h-96">
