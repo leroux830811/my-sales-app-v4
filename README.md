@@ -2,6 +2,8 @@
 
 This is a CRM application for sales representatives in the food and deli industry, built with Next.js and Firebase.
 
+[View on GitHub](https://github.com/leroux830811/my-sales-app-v3.git)
+
 ## Core Features
 
 - **Sales Dashboard**: A comprehensive overview of sales performance.
