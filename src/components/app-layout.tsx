@@ -122,7 +122,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={false}>
       <input
         type="file"
         ref={fileInputRef}
