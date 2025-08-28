@@ -1,91 +1,141 @@
 
 "use client";
 
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Bell, ListOrdered, Map, UserCheck } from "lucide-react";
 import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    LayoutDashboard,
-    Users,
-    Package,
-    Bell,
-    Map,
-    ShoppingCart,
-    Camera,
-    Settings,
-    MapPin,
-    CalendarDays,
-} from "lucide-react";
-
-
-const menuItems = [
-  {
-    href: "/planning",
-    label: "Monthly Planning",
-    icon: CalendarDays,
-  },
-  {
-    href: "/route",
-    label: "Start Call",
-    icon: Map,
-  },
-  {
-    href: "/orders",
-    label: "Orders",
-    icon: ShoppingCart,
-  },
-  {
-    href: "/customers",
-    label: "Customers",
-    icon: Users,
-  },
-  {
-    href: "/products",
-    label: "Products",
-    icon: Package,
-  },
-  {
-    href: "/reminders",
-    label: "Reminders",
-    icon: Bell,
-  },
-  {
-    href: "/photos",
-    label: "Photos",
-    icon: Camera,
-  },
-  {
-    href: "/settings",
-    label: "Settings",
-    icon: Settings,
-  },
-  {
-    href: "https://www.google.com/maps",
-    label: "Google Maps",
-    icon: MapPin,
-    external: true,
-  },
-];
-
+import { useOrders } from "@/context/order-context";
+import { useReminders } from "@/context/reminder-context";
+import { useRoute } from "@/context/route-context";
+import { format } from "date-fns";
+import { useProducts } from "@/context/product-context";
+import { useCustomers } from "@/context/customer-context";
 
 export default function DashboardPage() {
+  const { orders } = useOrders();
+  const { reminders } = useReminders();
+  const { getTodaysRoute } = useRoute();
+  const { products } = useProducts();
+  const { customers } = useCustomers();
+
+  const todaysRoute = getTodaysRoute();
+  const completedStops = todaysRoute.filter(r => r.completed).length;
+
+  const upcomingReminders = reminders.filter(r => !r.isComplete);
+  const recentOrders = orders.slice(0, 5);
+  
+  const getOrderTotal = (orderItems: Map<string, number>) => {
+    let total = 0;
+    orderItems.forEach((quantity, productId) => {
+      const product = products.find(p => p.id === productId);
+      if (product) {
+        total += product.price * quantity;
+      }
+    });
+    return total;
+  };
+
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
        <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Main Menu</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
       </div>
-       <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-        {menuItems.map((item) => (
-          <Link href={item.href} key={item.href} target={item.external ? "_blank" : "_self"}>
-            <Card className="text-center hover:bg-muted/80 hover:shadow-lg transition-all h-full flex flex-col justify-center items-center">
-              <CardHeader className="p-4 pb-2">
-                <item.icon className="h-12 w-12 mx-auto text-primary" strokeWidth={1.5}/>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                <CardTitle className="text-lg font-medium">{item.label}</CardTitle>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Today's Route</CardTitle>
+            <Map className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{completedStops} / {todaysRoute.length}</div>
+            <p className="text-xs text-muted-foreground">stops completed today</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Upcoming Reminders</CardTitle>
+            <Bell className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{upcomingReminders.length}</div>
+            <p className="text-xs text-muted-foreground">pending reminders</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Customers</CardTitle>
+            <UserCheck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{customers.length}</div>
+            <p className="text-xs text-muted-foreground">customers in your list</p>
+          </CardContent>
+        </Card>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="lg:col-span-4">
+          <CardHeader>
+            <CardTitle>Recent Orders</CardTitle>
+            <CardDescription>A quick look at your last 5 orders.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {recentOrders.length > 0 ? (
+                 <div className="space-y-4">
+                {recentOrders.map(order => {
+                  const customer = customers.find(c => c.id === order.customerId);
+                  return (
+                    <div key={order.id} className="flex items-center">
+                        <div className="flex-1 space-y-1">
+                            <p className="text-sm font-medium leading-none">
+                                {customer?.name || 'Unknown Customer'}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                                {format(new Date(order.date), "PPP")}
+                            </p>
+                        </div>
+                        <div className="ml-auto font-medium">
+                            +R{getOrderTotal(order.items).toFixed(2)}
+                        </div>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No orders have been placed yet.</p>
+            )}
+          </CardContent>
+        </Card>
+         <Card className="lg:col-span-3">
+            <CardHeader>
+              <CardTitle>Upcoming Reminders</CardTitle>
+              <CardDescription>Your next 5 follow-ups.</CardDescription>
+            </CardHeader>
+            <CardContent>
+               {upcomingReminders.length > 0 ? (
+                 <div className="space-y-4">
+                    {upcomingReminders.slice(0,5).map(reminder => {
+                      const customer = customers.find(c => c.id === reminder.customerId);
+                      return (
+                        <div key={reminder.id} className="flex items-center">
+                            <Bell className="h-4 w-4 mr-4 text-muted-foreground" />
+                            <div className="flex-1 space-y-1">
+                                <p className="text-sm font-medium leading-none">
+                                    {reminder.customerId ? `Follow up with ${customer?.name || 'Unknown'}` : reminder.notes}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    {format(new Date(reminder.date), "PPP")}
+                                </p>
+                            </div>
+                        </div>
+                      )
+                    })}
+                 </div>
+               ) : (
+                <p className="text-sm text-muted-foreground">You have no upcoming reminders.</p>
+               )}
+            </CardContent>
+        </Card>
       </div>
     </div>
   );

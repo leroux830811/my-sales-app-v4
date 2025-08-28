@@ -28,6 +28,7 @@ import {
   Settings,
   MapPin,
   CalendarDays,
+  Menu,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useTheme } from "@/context/theme-context";
@@ -37,6 +38,11 @@ const menuItems = [
     href: "/",
     label: "Dashboard",
     icon: LayoutDashboard,
+  },
+  {
+    href: "/menu",
+    label: "Main Menu",
+    icon: Menu,
   },
   {
     href: "/planning",
