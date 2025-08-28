@@ -19,6 +19,11 @@ import {
 
 const menuItems = [
   {
+    href: "/",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+  },
+  {
     href: "/planning",
     label: "Monthly Planning",
     icon: CalendarDays,
