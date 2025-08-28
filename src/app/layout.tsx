@@ -2,15 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AppLayout } from '@/components/app-layout';
 import { Toaster } from '@/components/ui/toaster';
-import { CustomerProvider } from '@/context/customer-context';
-import { InteractionProvider } from '@/context/interaction-context';
-import { ProductProvider } from '@/context/product-context';
-import { OrderProvider } from '@/context/order-context';
-import { PhotoProvider } from '@/context/photo-context';
-import { ReminderProvider } from '@/context/reminder-context';
-import { ThemeProvider } from '@/context/theme-context';
-import { RouteProvider } from '@/context/route-context';
-import { StockReturnProvider } from '@/context/stock-return-context';
+import { AppProvider } from '@/context/app-provider';
 
 export const metadata: Metadata = {
   title: 'BB Sales Pro',
@@ -35,28 +27,12 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
       </head>
       <body className="font-body antialiased">
-            <ThemeProvider>
-            <CustomerProvider>
-                <ProductProvider>
-                <InteractionProvider>
-                    <OrderProvider>
-                    <PhotoProvider>
-                        <ReminderProvider>
-                        <RouteProvider>
-                            <StockReturnProvider>
-                            <AppLayout>
-                                {children}
-                            </AppLayout>
-                            </StockReturnProvider>
-                        </RouteProvider>
-                        </ReminderProvider>
-                    </PhotoProvider>
-                    </OrderProvider>
-                </InteractionProvider>
-                </ProductProvider>
-            </CustomerProvider>
-            </ThemeProvider>
-        <Toaster />
+        <AppProvider>
+            <AppLayout>
+                {children}
+            </AppLayout>
+            <Toaster />
+        </AppProvider>
       </body>
     </html>
   );

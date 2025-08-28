@@ -67,13 +67,13 @@ function CustomerRouteClientInternal({ mode: initialMode, initialTab }: Customer
   const { reminders } = useReminders();
   const { getTodaysRoute, markCustomerAsCompleted } = useRoute();
   const { addStockReturn } = useStockReturns();
+  const { toast } = useToast();
 
   const [mode, setMode] = useState(initialMode);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [competitorNoteText, setCompetitorNoteText] = useState("");
-  const { toast } = useToast();
   const [order, setOrder] = useState<Map<string, number>>(new Map());
   const [stockReturnItems, setStockReturnItems] = useState<Map<string, number>>(new Map());
   const [stockReturnReason, setStockReturnReason] = useState("");
@@ -727,3 +727,5 @@ function CustomerRouteClientWithSearchParams(props: CustomerRouteClientProps) {
     const initialTab = searchParams.get('tab') || 'notes';
     return <CustomerRouteClientInternal {...props} initialTab={initialTab} />;
 }
+
+    

@@ -186,3 +186,5 @@ export function CameraCapture({ onCapture }: CameraCaptureProps) {
         </div>
     )
 }
+
+    
