@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useMemo, Suspense } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import {
@@ -54,11 +54,10 @@ interface CustomerRouteClientProps {
     mode: 'route' | 'all';
 }
 
-interface CustomerRouteClientInternalProps extends CustomerRouteClientProps {
-    initialTab: string;
-}
+function CustomerRouteClient({ mode: initialMode }: CustomerRouteClientProps) {
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get('tab') || 'notes';
 
-function CustomerRouteClientInternal({ mode: initialMode, initialTab }: CustomerRouteClientInternalProps) {
   const { customers, updateCustomerImage, updateCustomerAddress } = useCustomers();
   const { products } = useProducts();
   const { interactions, addInteraction } = useInteractions();
@@ -844,16 +843,4 @@ function CustomerRouteClientInternal({ mode: initialMode, initialTab }: Customer
   );
 }
 
-export default function CustomerRouteClient(props: CustomerRouteClientProps) {
-    return (
-      <Suspense fallback={<div>Loading...</div>}>
-        <CustomerRouteClientWithSearchParams {...props} />
-      </Suspense>
-    );
-  }
-  
-function CustomerRouteClientWithSearchParams(props: CustomerRouteClientProps) {
-    const searchParams = useSearchParams();
-    const initialTab = searchParams.get('tab') || 'notes';
-    return <CustomerRouteClientInternal {...props} initialTab={initialTab} />;
-}
+export default CustomerRouteClient;
