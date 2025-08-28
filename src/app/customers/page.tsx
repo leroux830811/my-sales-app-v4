@@ -23,6 +23,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useInteractions } from '@/context/interaction-context';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 export default function CustomersPage() {
@@ -131,6 +132,13 @@ export default function CustomersPage() {
       
       {/* Mobile Card View */}
       <div className="md:hidden space-y-3">
+        {!isClient && (
+            <div className="space-y-3">
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-20 w-full" />
+            </div>
+        )}
         {isClient && filteredCustomers.map(customer => (
            <Card key={customer.id} onClick={() => setSelectedCustomer(customer)} className="cursor-pointer">
               <CardContent className="p-4 flex items-center justify-between">
@@ -151,7 +159,6 @@ export default function CustomersPage() {
               </CardContent>
            </Card>
         ))}
-        {!isClient && <p>Loading customers...</p>}
       </div>
 
 
@@ -168,6 +175,17 @@ export default function CustomersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
+            {!isClient && (
+                <TableRow>
+                    <TableCell colSpan={5}>
+                        <div className="space-y-2">
+                           <Skeleton className="h-8 w-full" />
+                           <Skeleton className="h-8 w-full" />
+                           <Skeleton className="h-8 w-full" />
+                        </div>
+                    </TableCell>
+                </TableRow>
+            )}
             {isClient && filteredCustomers.map((customer) => (
               <TableRow key={customer.id} onClick={() => setSelectedCustomer(customer)} className="cursor-pointer">
                 <TableCell className="font-medium">{customer.name}</TableCell>
@@ -225,11 +243,6 @@ export default function CustomersPage() {
                 </TableCell>
               </TableRow>
             ))}
-            {!isClient && (
-                <TableRow>
-                    <TableCell colSpan={5} className="text-center">Loading customers...</TableCell>
-                </TableRow>
-            )}
           </TableBody>
         </Table>
       </div>
@@ -347,5 +360,3 @@ export default function CustomersPage() {
     </div>
   );
 }
-
-    
