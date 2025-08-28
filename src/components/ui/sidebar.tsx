@@ -58,7 +58,7 @@ const SidebarProvider = React.forwardRef<
 >(
   (
     {
-      defaultOpen = true,
+      defaultOpen = false,
       open: openProp,
       onOpenChange: setOpenProp,
       className,
@@ -78,11 +78,11 @@ const SidebarProvider = React.forwardRef<
     const open = openProp ?? _open
     
     React.useEffect(() => {
-        setIsMounted(true);
         const cookieValue = document.cookie.split('; ').find(row => row.startsWith(`${SIDEBAR_COOKIE_NAME}=`))?.split('=')[1];
         if (cookieValue !== undefined) {
             _setOpen(cookieValue === 'true');
         }
+        setIsMounted(true);
     }, []);
 
     const setOpen = React.useCallback(
@@ -139,6 +139,10 @@ const SidebarProvider = React.forwardRef<
       }),
       [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
     )
+    
+    if (!isMounted) {
+      return null;
+    }
 
     return (
       <SidebarContext.Provider value={contextValue}>
@@ -153,7 +157,6 @@ const SidebarProvider = React.forwardRef<
             }
             className={cn(
               "group/sidebar-wrapper flex min-h-svh w-full has-[[data-variant=inset]]:bg-sidebar",
-              !isMounted && "invisible",
               className
             )}
             ref={ref}
