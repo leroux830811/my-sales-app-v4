@@ -23,15 +23,32 @@ interface Location {
 
 interface GoogleMapEmbedProps {
     locations: Location[];
+    streetViewControl?: boolean;
+    mapTypeControl?: boolean;
+    fullscreenControl?: boolean;
 }
 
-function GoogleMapEmbed({ locations }: GoogleMapEmbedProps) {
+function GoogleMapEmbed({ 
+    locations, 
+    streetViewControl = false, 
+    mapTypeControl = false,
+    fullscreenControl = false
+}: GoogleMapEmbedProps) {
   const { isLoaded, loadError } = useJsApiLoader({
     id: 'google-map-script',
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
   });
 
-  const mapCenter = locations.length > 0 ? locations[0] : defaultCenter;
+  const bounds = React.useMemo(() => {
+    if (locations.length > 1) {
+        const newBounds = new window.google.maps.LatLngBounds();
+        locations.forEach(loc => newBounds.extend({ lat: loc.lat, lng: loc.lng }));
+        return newBounds;
+    }
+    return undefined;
+  }, [locations]);
+
+  const mapCenter = locations.length > 0 ? { lat: locations[0].lat, lng: locations[0].lng } : defaultCenter;
 
   if (loadError) {
     return <div className="flex items-center justify-center h-full text-destructive text-sm">Error loading maps. Check API key.</div>;
@@ -44,12 +61,17 @@ function GoogleMapEmbed({ locations }: GoogleMapEmbedProps) {
   return isLoaded ? (
     <GoogleMap
       mapContainerStyle={containerStyle}
-      center={mapCenter}
-      zoom={locations.length > 1 ? 6 : 12}
+      center={bounds ? undefined : mapCenter}
+      zoom={bounds ? undefined : 12}
+      onLoad={map => {
+        if (bounds && map) {
+            map.fitBounds(bounds, 50); // 50px padding
+        }
+      }}
       options={{
-        streetViewControl: false,
-        mapTypeControl: false,
-        fullscreenControl: false,
+        streetViewControl,
+        mapTypeControl,
+        fullscreenControl,
         zoomControl: true,
       }}
     >

@@ -272,13 +272,18 @@ export default function DashboardPage() {
                     </CardContent>
                 </Card>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-4xl h-[80vh]">
+            <DialogContent className="max-w-5xl h-[90vh]">
                  <DialogHeader>
                     <DialogTitle>Customer Map</DialogTitle>
                     <DialogDescription>Full-screen view of your pinned customer locations.</DialogDescription>
                 </DialogHeader>
                 <div className="h-full w-full py-4">
-                     <GoogleMapEmbed locations={pinnedCustomerLocations} />
+                     <GoogleMapEmbed 
+                        locations={pinnedCustomerLocations} 
+                        fullscreenControl={true}
+                        streetViewControl={true}
+                        mapTypeControl={true}
+                     />
                 </div>
             </DialogContent>
           </Dialog>
