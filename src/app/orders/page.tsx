@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useOrders } from '@/context/order-context';
@@ -10,8 +10,7 @@ import { useProducts } from '@/context/product-context';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, ShoppingCart, Search, ChevronsUpDown, Check, MinusCircle } from 'lucide-react';
-import Link from 'next/link';
+import { PlusCircle, ShoppingCart, Search, ChevronsUpDown, Check, MinusCircle, History } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -62,6 +61,13 @@ export default function OrdersPage() {
     });
     return total;
   };
+  
+  const lastOrderForCustomer = useMemo(() => {
+    if (!selectedCustomerId) return null;
+    return orders
+      .filter(o => o.customerId === selectedCustomerId)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+  }, [selectedCustomerId, orders]);
 
   const handleUpdateItemQuantity = (productId: string, change: 'add' | 'remove') => {
     const newOrder = new Map(currentOrder);
@@ -148,73 +154,96 @@ export default function OrdersPage() {
               <DialogDescription>Select a customer and add products to create a new order.</DialogDescription>
             </DialogHeader>
             <div className="grid md:grid-cols-2 gap-6 flex-1 min-h-0">
-                <div className='space-y-4'>
-                    <h3 className="font-semibold">1. Select Customer</h3>
-                    <Popover open={isCustomerPopoverOpen} onOpenChange={setIsCustomerPopoverOpen}>
-                      <PopoverTrigger asChild>
-                        <Button variant="outline" role="combobox" className="w-full justify-between">
-                          {selectedCustomerId ? customers.find(c => c.id === selectedCustomerId)?.name : "Select customer..."}
-                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                         <Command>
-                            <CommandInput placeholder="Search customer..." />
-                            <CommandList>
-                                <CommandEmpty>No customer found.</CommandEmpty>
-                                <CommandGroup>
-                                    {customers.map(customer => (
-                                    <CommandItem
-                                        key={customer.id}
-                                        value={customer.name}
-                                        onSelect={() => {
-                                            setSelectedCustomerId(customer.id);
-                                            setIsCustomerPopoverOpen(false);
-                                        }}
-                                    >
-                                        <Check className={cn("mr-2 h-4 w-4", selectedCustomerId === customer.id ? "opacity-100" : "opacity-0")}/>
-                                        {customer.name}
-                                    </CommandItem>
-                                    ))}
-                                </CommandGroup>
-                            </CommandList>
-                        </Command>
-                      </PopoverContent>
-                    </Popover>
-                    <Separator />
-                    <h3 className="font-semibold">2. Add Products</h3>
-                     <div className="relative mb-4">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            type="search"
-                            placeholder="Search products..."
-                            className="w-full pl-8"
-                            value={productSearch}
-                            onChange={(e) => setProductSearch(e.target.value)}
-                        />
+                <div className='space-y-4 flex flex-col'>
+                    <div>
+                        <h3 className="font-semibold">1. Select Customer</h3>
+                        <Popover open={isCustomerPopoverOpen} onOpenChange={setIsCustomerPopoverOpen}>
+                          <PopoverTrigger asChild>
+                            <Button variant="outline" role="combobox" className="w-full justify-between mt-2">
+                              {selectedCustomerId ? customers.find(c => c.id === selectedCustomerId)?.name : "Select customer..."}
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                             <Command>
+                                <CommandInput placeholder="Search customer..." />
+                                <CommandList>
+                                    <CommandEmpty>No customer found.</CommandEmpty>
+                                    <CommandGroup>
+                                        {customers.map(customer => (
+                                        <CommandItem
+                                            key={customer.id}
+                                            value={customer.name}
+                                            onSelect={() => {
+                                                setSelectedCustomerId(customer.id);
+                                                setIsCustomerPopoverOpen(false);
+                                            }}
+                                        >
+                                            <Check className={cn("mr-2 h-4 w-4", selectedCustomerId === customer.id ? "opacity-100" : "opacity-0")}/>
+                                            {customer.name}
+                                        </CommandItem>
+                                        ))}
+                                    </CommandGroup>
+                                </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
                     </div>
-                    <div className="space-y-4 max-h-80 overflow-y-auto pr-2">
-                        {filteredProducts.map(product => {
-                            const quantity = currentOrder.get(product.id) || 0;
-                            return (
-                                <div key={product.id} className="flex justify-between items-center">
-                                    <div>
-                                        <p className="font-medium">{product.name}</p>
-                                        <p className="text-sm text-muted-foreground">R{product.price.toFixed(2)} / {product.size}</p>
+
+                    {lastOrderForCustomer && (
+                        <Card className='bg-muted/50'>
+                           <CardHeader className='pb-3'>
+                                <CardTitle className='text-base flex items-center gap-2'><History className='h-4 w-4'/> Last Order</CardTitle>
+                                <CardDescription>{format(new Date(lastOrderForCustomer.date), 'PPP')}</CardDescription>
+                           </CardHeader>
+                            <CardContent>
+                                <ul className="text-sm list-disc pl-5 text-muted-foreground mb-4">
+                                   {Array.from(lastOrderForCustomer.items.entries()).map(([productId, quantity]) => {
+                                      const product = products.find(p => p.id === productId);
+                                      return <li key={productId}>{product?.name || 'Unknown'} x{quantity}</li>
+                                   })}
+                                </ul>
+                                <Button className='w-full' variant='secondary' onClick={() => setCurrentOrder(new Map(lastOrderForCustomer.items))}>Use as Template</Button>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    <Separator />
+                    <div className='flex-1 flex flex-col min-h-0'>
+                        <h3 className="font-semibold">2. Add Products</h3>
+                         <div className="relative my-2">
+                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                type="search"
+                                placeholder="Search products..."
+                                className="w-full pl-8"
+                                value={productSearch}
+                                onChange={(e) => setProductSearch(e.target.value)}
+                            />
+                        </div>
+                        <div className="space-y-4 overflow-y-auto pr-2 flex-1">
+                            {filteredProducts.map(product => {
+                                const quantity = currentOrder.get(product.id) || 0;
+                                return (
+                                    <div key={product.id} className="flex justify-between items-center">
+                                        <div>
+                                            <p className="font-medium">{product.name}</p>
+                                            <p className="text-sm text-muted-foreground">R{product.price.toFixed(2)} / {product.size}</p>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            {quantity > 0 && (
+                                                <>
+                                                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleUpdateItemQuantity(product.id, 'remove')}><MinusCircle /></Button>
+                                                    <span className="font-bold w-4 text-center">{quantity}</span>
+                                                </>
+                                            )}
+                                            <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => handleUpdateItemQuantity(product.id, 'add')}><PlusCircle /></Button>
+                                        </div>
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        {quantity > 0 && (
-                                            <>
-                                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleUpdateItemQuantity(product.id, 'remove')}><MinusCircle /></Button>
-                                                <span className="font-bold w-4 text-center">{quantity}</span>
-                                            </>
-                                        )}
-                                        <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => handleUpdateItemQuantity(product.id, 'add')}><PlusCircle /></Button>
-                                    </div>
-                                </div>
-                            )
-                        })}
-                        {filteredProducts.length === 0 && <p className="text-muted-foreground text-sm text-center py-4">No products found.</p>}
+                                )
+                            })}
+                            {filteredProducts.length === 0 && <p className="text-muted-foreground text-sm text-center py-4">No products found.</p>}
+                        </div>
                     </div>
                 </div>
                 <div className='bg-muted/50 rounded-lg p-6 flex flex-col'>
@@ -342,5 +371,3 @@ export default function OrdersPage() {
     </div>
   );
 }
-
-    
