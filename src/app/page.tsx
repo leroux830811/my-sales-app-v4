@@ -18,6 +18,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 import { useEvents } from '@/context/event-context';
 import GoogleMapEmbed from '@/components/google-map-embed';
 import type { Customer } from '@/lib/data';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 
 type Location = {
@@ -253,21 +254,34 @@ export default function DashboardPage() {
               )}
             </CardContent>
           </Card>
-          <Card>
-             <CardHeader>
-              <CardTitle>Customer Map</CardTitle>
-              <CardDescription>A view of your customers with pinned locations.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="h-[200px] w-full bg-muted rounded-md">
-                    {isClient ? (
-                        <GoogleMapEmbed locations={pinnedCustomerLocations} />
-                    ) : (
-                        <Skeleton className="h-[200px] w-full" />
-                    )}
+          <Dialog>
+            <DialogTrigger asChild>
+                <Card className="cursor-pointer hover:bg-muted/50 transition-colors">
+                    <CardHeader>
+                    <CardTitle>Customer Map</CardTitle>
+                    <CardDescription>A view of your customers with pinned locations.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="h-[200px] w-full bg-muted rounded-md">
+                            {isClient ? (
+                                <GoogleMapEmbed locations={pinnedCustomerLocations} />
+                            ) : (
+                                <Skeleton className="h-[200px] w-full" />
+                            )}
+                        </div>
+                    </CardContent>
+                </Card>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-4xl h-[80vh]">
+                 <DialogHeader>
+                    <DialogTitle>Customer Map</DialogTitle>
+                    <DialogDescription>Full-screen view of your pinned customer locations.</DialogDescription>
+                </DialogHeader>
+                <div className="h-full w-full py-4">
+                     <GoogleMapEmbed locations={pinnedCustomerLocations} />
                 </div>
-            </CardContent>
-          </Card>
+            </DialogContent>
+          </Dialog>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
