@@ -536,7 +536,7 @@ function CustomerRouteClientInternal({ mode: initialMode }: CustomerRouteClientP
                     <CardContent className="space-y-2">
                         <div className="h-64 bg-muted rounded-md flex items-center justify-center relative">
                             {selectedCustomer.storefrontImage ? (
-                                <Image src={selectedCustomer.storefrontImage} alt="Store front" fill objectFit="cover" className="rounded-md"/>
+                                <Image src={selectedCustomer.storefrontImage} alt={`${selectedCustomer.name} storefront`} fill objectFit="cover" className="rounded-md"/>
                             ) : (
                                 <p className="text-muted-foreground flex items-center gap-2"><MapPin className="h-4 w-4"/> Storefront Photo</p>
                             )}
@@ -730,3 +730,5 @@ export default function CustomerRouteClient() {
     </Suspense>
   )
 }
+
+    
