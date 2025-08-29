@@ -197,62 +197,64 @@ export default function DashboardPage() {
         </Link>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Last 7 Days Sales</CardTitle>
-              <CardDescription>A summary of your sales performance over the past week.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {isClient ? (
-                  <ChartContainer config={{
-                      sales: {
-                        label: "Sales",
-                        color: "hsl(var(--chart-1))",
-                      },
-                  }} className="h-[200px] w-full">
-                      <AreaChart data={chartData} accessibilityLayer margin={{ left: 12, right: 12 }}>
-                          <CartesianGrid vertical={false} />
-                          <XAxis
-                              dataKey="date"
-                              tickLine={false}
-                              tickMargin={10}
-                              axisLine={false}
-                          />
-                          <YAxis
-                              tickLine={false}
-                              axisLine={false}
-                              tickMargin={10}
-                              tickFormatter={(value) => `R${typeof value === 'number' ? value / 1000 : 0}k`}
-                          />
-                          <ChartTooltip 
-                              cursor={false} 
-                              content={<ChartTooltipContent 
-                                  formatter={(value) => typeof value === 'number' ? `R${value.toFixed(2)}` : 'N/A'} 
-                                  indicator="dot" 
-                              />} 
-                          />
-                          <defs>
-                              <linearGradient id="fillSales" x1="0" y1="0" x2="0" y2="1">
-                                  <stop
-                                  offset="5%"
-                                  stopColor="var(--color-sales)"
-                                  stopOpacity={0.8}
-                                  />
-                                  <stop
-                                  offset="95%"
-                                  stopColor="var(--color-sales)"
-                                  stopOpacity={0.1}
-                                  />
-                              </linearGradient>
-                          </defs>
-                          <Area dataKey="total" type="natural" fill="url(#fillSales)" stroke="var(--color-sales)" stackId="a" />
-                      </AreaChart>
-                  </ChartContainer>
-              ) : (
-                  <Skeleton className="h-[200px] w-full" />
-              )}
-            </CardContent>
-          </Card>
+          <Link href="/orders">
+            <Card className="cursor-pointer hover:bg-muted/50 transition-colors h-full">
+                <CardHeader>
+                <CardTitle>Last 7 Days Sales</CardTitle>
+                <CardDescription>A summary of your sales performance over the past week.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                {isClient ? (
+                    <ChartContainer config={{
+                        sales: {
+                            label: "Sales",
+                            color: "hsl(var(--chart-1))",
+                        },
+                    }} className="h-[200px] w-full">
+                        <AreaChart data={chartData} accessibilityLayer margin={{ left: 12, right: 12 }}>
+                            <CartesianGrid vertical={false} />
+                            <XAxis
+                                dataKey="date"
+                                tickLine={false}
+                                tickMargin={10}
+                                axisLine={false}
+                            />
+                            <YAxis
+                                tickLine={false}
+                                axisLine={false}
+                                tickMargin={10}
+                                tickFormatter={(value) => `R${typeof value === 'number' ? value / 1000 : 0}k`}
+                            />
+                            <ChartTooltip 
+                                cursor={false} 
+                                content={<ChartTooltipContent 
+                                    formatter={(value) => typeof value === 'number' ? `R${value.toFixed(2)}` : 'N/A'} 
+                                    indicator="dot" 
+                                />} 
+                            />
+                            <defs>
+                                <linearGradient id="fillSales" x1="0" y1="0" x2="0" y2="1">
+                                    <stop
+                                    offset="5%"
+                                    stopColor="var(--color-sales)"
+                                    stopOpacity={0.8}
+                                    />
+                                    <stop
+                                    offset="95%"
+                                    stopColor="var(--color-sales)"
+                                    stopOpacity={0.1}
+                                    />
+                                </linearGradient>
+                            </defs>
+                            <Area dataKey="total" type="natural" fill="url(#fillSales)" stroke="var(--color-sales)" stackId="a" />
+                        </AreaChart>
+                    </ChartContainer>
+                ) : (
+                    <Skeleton className="h-[200px] w-full" />
+                )}
+                </CardContent>
+            </Card>
+          </Link>
           <Link href="/map" target="_blank">
             <Card className="cursor-pointer hover:bg-muted/50 transition-colors h-full">
                 <CardHeader>
@@ -273,46 +275,49 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
-        <Card className="xl:col-span-1">
-          <CardHeader>
-            <CardTitle>Recent Orders</CardTitle>
-            <CardDescription>A quick look at your last 5 orders.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {!isClient && (
-                <div className="space-y-4">
-                    <Skeleton className="h-10 w-full" />
-                    <Skeleton className="h-10 w-full" />
-                    <Skeleton className="h-10 w-full" />
-                </div>
-            )}
-            {isClient && recentOrders.length > 0 ? (
-                 <div className="space-y-4">
-                {recentOrders.map(order => {
-                  const customer = customers.find(c => c.id === order.customerId);
-                  return (
-                    <div key={order.id} className="flex items-center">
-                        <div className="flex-1 space-y-1">
-                            <p className="text-sm font-medium leading-none">
-                                {customer?.name || 'Unknown Customer'}
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                                {format(new Date(order.date), "PPP")}
-                            </p>
-                        </div>
-                        <div className="ml-auto font-medium">
-                            +R{getOrderTotal(order.items).toFixed(2)}
-                        </div>
+        <Link href="/orders" className="xl:col-span-1">
+            <Card className="h-full hover:bg-muted/50 transition-colors">
+            <CardHeader>
+                <CardTitle>Recent Orders</CardTitle>
+                <CardDescription>A quick look at your last 5 orders.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {!isClient && (
+                    <div className="space-y-4">
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
                     </div>
-                  )
-                })}
-              </div>
-            ) : isClient && (
-              <p className="text-sm text-muted-foreground">No orders have been placed yet.</p>
-            )}
-          </CardContent>
-        </Card>
-         <Card className="xl:col-span-1">
+                )}
+                {isClient && recentOrders.length > 0 ? (
+                    <div className="space-y-4">
+                    {recentOrders.map(order => {
+                    const customer = customers.find(c => c.id === order.customerId);
+                    return (
+                        <div key={order.id} className="flex items-center">
+                            <div className="flex-1 space-y-1">
+                                <p className="text-sm font-medium leading-none">
+                                    {customer?.name || 'Unknown Customer'}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    {format(new Date(order.date), "PPP")}
+                                </p>
+                            </div>
+                            <div className="ml-auto font-medium">
+                                +R{getOrderTotal(order.items).toFixed(2)}
+                            </div>
+                        </div>
+                    )
+                    })}
+                </div>
+                ) : isClient && (
+                <p className="text-sm text-muted-foreground">No orders have been placed yet.</p>
+                )}
+            </CardContent>
+            </Card>
+        </Link>
+        <Link href="/reminders" className="xl:col-span-1">
+            <Card className="h-full hover:bg-muted/50 transition-colors">
             <CardHeader>
               <CardTitle>Upcoming Reminders</CardTitle>
               <CardDescription>Your next 5 follow-ups.</CardDescription>
@@ -348,8 +353,10 @@ export default function DashboardPage() {
                 <p className="text-sm text-muted-foreground">You have no upcoming reminders.</p>
                )}
             </CardContent>
-        </Card>
-        <Card className="xl:col-span-1">
+            </Card>
+        </Link>
+        <Link href="/events" className="xl:col-span-1">
+            <Card className="h-full hover:bg-muted/50 transition-colors">
             <CardHeader>
               <CardTitle>Upcoming Events</CardTitle>
               <CardDescription>Your next 5 scheduled events.</CardDescription>
@@ -391,8 +398,10 @@ export default function DashboardPage() {
                 <p className="text-sm text-muted-foreground">You have no upcoming events.</p>
                )}
             </CardContent>
-        </Card>
+            </Card>
+        </Link>
       </div>
     </div>
   );
 }
+
