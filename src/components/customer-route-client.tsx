@@ -178,15 +178,14 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
     
     let noteToSave = text;
     const checkedProducts = Array.from(productChecklist.entries())
-        .filter(([, isChecked]) => isChecked);
+        .filter(([, isChecked]) => isChecked)
+        .map(([productId]) => products.find(p => p.id === productId))
+        .filter((p): p is Product => p !== undefined);
 
     if (checkedProducts.length > 0) {
         let checklistText = "\n\n---\n*Product Stock Check:*\n";
-        checkedProducts.forEach(([productId]) => {
-            const product = products.find(p => p.id === productId);
-            if (product) {
-                checklistText += `- ${product.name}: In Stock\n`;
-            }
+        checkedProducts.forEach(product => {
+           checklistText += `- ${product.name}: In Stock\n`;
         });
         noteToSave += checklistText;
     }
@@ -803,5 +802,3 @@ export default function CustomerRouteClient() {
     </Suspense>
   )
 }
-
-    
