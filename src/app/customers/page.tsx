@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { FileDown, MoreHorizontal, Search, User, Mail, Phone, MapPin, Trash2, ChevronRight, Zap } from "lucide-react";
+import { FileDown, MoreHorizontal, Search, User, Mail, Phone, MapPin, Trash2, ChevronRight, Zap, ListOrdered, ClipboardList, Package, ShoppingCart } from "lucide-react";
 import { type Customer } from "@/lib/data";
 import { type Interaction } from "@/lib/data";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
@@ -24,11 +24,16 @@ import { useInteractions } from '@/context/interaction-context';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useOrders } from '@/context/order-context';
+import { useProducts } from '@/context/product-context';
 
 
 export default function CustomersPage() {
   const { customers, updateCustomerField, updateCustomerStatus, deleteCustomer } = useCustomers();
   const { interactions } = useInteractions();
+  const { orders } = useOrders();
+  const { products } = useProducts();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
@@ -77,7 +82,6 @@ export default function CustomersPage() {
 
   const handleFieldChange = (customerId: string, field: keyof Omit<Customer, 'id' | 'status'>, value: string) => {
     updateCustomerField(customerId, field, value);
-    // Also update the selected customer in state so the sheet reflects the change instantly
     if (selectedCustomer && selectedCustomer.id === customerId) {
         setSelectedCustomer({...selectedCustomer, [field]: value});
     }
@@ -107,6 +111,44 @@ export default function CustomersPage() {
   const customerInteractions = selectedCustomer ? interactions
     .filter(i => i.customerId === selectedCustomer.id)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()) : [];
+    
+  const customerOrders = selectedCustomer ? orders
+    .filter(o => o.customerId === selectedCustomer.id)
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()) : [];
+
+  const getOrderTotal = (orderItems: Map<string, number>) => {
+    let total = 0;
+    orderItems.forEach((quantity, productId) => {
+      const product = products.find(p => p.id === productId);
+      if (product) {
+        total += product.price * quantity;
+      }
+    });
+    return total;
+  };
+  
+  const getStockedProducts = (customerId: string): string[] => {
+    const customerInteractions = interactions
+      .filter(i => i.customerId === customerId && i.notes.includes('*Product Stock Check:*'))
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    if (customerInteractions.length === 0) return [];
+    
+    const lastChecklistNote = customerInteractions[0].notes;
+    const checklistSection = lastChecklistNote.split('*Product Stock Check:*')[1];
+    
+    if (!checklistSection) return [];
+    
+    const stockedProducts = new Set<string>();
+    products.forEach(product => {
+        if (checklistSection.includes(`- ${product.name}: In Stock`)) {
+            stockedProducts.add(product.name);
+        }
+    });
+    return Array.from(stockedProducts);
+  };
+  
+  const stockedProducts = selectedCustomer ? getStockedProducts(selectedCustomer.id) : [];
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -144,7 +186,7 @@ export default function CustomersPage() {
               <CardContent className="p-4 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={`https://placehold.co/40x40.png?text=${customer.name.charAt(0)}`} />
+                      <AvatarImage src={`https://placehold.co/40x40.png?text=${customer.name.charAt(0)}`} alt={customer.name} />
                       <AvatarFallback>{customer.name.charAt(0)}</AvatarFallback>
                    </Avatar>
                    <div>
@@ -248,13 +290,13 @@ export default function CustomersPage() {
       </div>
 
        <Sheet open={!!selectedCustomer} onOpenChange={(isOpen) => !isOpen && setSelectedCustomer(null)}>
-            <SheetContent className="sm:max-w-lg w-full flex flex-col">
+            <SheetContent className="sm:max-w-xl w-full flex flex-col">
                 {selectedCustomer && (
                     <>
                         <SheetHeader className="pb-4">
                              <div className="flex items-center gap-4">
                                 <Avatar className="h-16 w-16">
-                                    <AvatarImage src={`https://placehold.co/64x64.png?text=${selectedCustomer.name.charAt(0)}`} />
+                                    <AvatarImage src={`https://placehold.co/64x64.png?text=${selectedCustomer.name.charAt(0)}`} alt={selectedCustomer.name} />
                                     <AvatarFallback>{selectedCustomer.name.charAt(0)}</AvatarFallback>
                                 </Avatar>
                                 <div className="flex-1">
@@ -265,52 +307,62 @@ export default function CustomersPage() {
                                 </div>
                             </div>
                         </SheetHeader>
-                        <ScrollArea className="flex-1 -mr-6">
-                        <div className="space-y-4 pr-6">
-                            <div className="space-y-2">
-                                <Label htmlFor="name"><User className="inline-block mr-2 h-4 w-4" />Customer Name</Label>
-                                <Input id="name" defaultValue={selectedCustomer.name} onBlur={(e) => handleFieldChange(selectedCustomer.id, 'name', e.target.value)} />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="contactPerson"><User className="inline-block mr-2 h-4 w-4" />Contact Person</Label>
-                                <Input id="contactPerson" defaultValue={selectedCustomer.contactPerson} onBlur={(e) => handleFieldChange(selectedCustomer.id, 'contactPerson', e.target.value)} />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="town"><MapPin className="inline-block mr-2 h-4 w-4" />Town</Label>
-                                <Input id="town" defaultValue={selectedCustomer.town} onBlur={(e) => handleFieldChange(selectedCustomer.id, 'town', e.target.value)} />
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="address"><MapPin className="inline-block mr-2 h-4 w-4" />Address</Label>
-                                <Input id="address" defaultValue={selectedCustomer.address} onBlur={(e) => handleFieldChange(selectedCustomer.id, 'address', e.target.value)} />
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="phone"><Phone className="inline-block mr-2 h-4 w-4" />Phone</Label>
-                                <Input id="phone" defaultValue={selectedCustomer.phone} onBlur={(e) => handleFieldChange(selectedCustomer.id, 'phone', e.target.value)} />
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="email"><Mail className="inline-block mr-2 h-4 w-4" />Email</Label>
-                                <Input id="email" defaultValue={selectedCustomer.email} onBlur={(e) => handleFieldChange(selectedCustomer.id, 'email', e.target.value)} />
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="status"><Badge className="mr-2" />Status</Label>
-                                <Select
-                                    defaultValue={selectedCustomer.status}
-                                    onValueChange={(value: Customer['status']) => handleStatusChange(selectedCustomer.id, value)}
-                                >
-                                    <SelectTrigger id="status" className="w-full">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                    <SelectItem value="Active">Active</SelectItem>
-                                    <SelectItem value="Inactive">Inactive</SelectItem>
-                                    <SelectItem value="Lead">Lead</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <Separator />
-                             <div>
-                                <h4 className="font-semibold mb-4">Interaction History</h4>
-                                <div className="space-y-4">
+                        <Tabs defaultValue="details" className="flex-1 flex flex-col min-h-0">
+                          <TabsList className="grid w-full grid-cols-4">
+                            <TabsTrigger value="details"><User className="h-4 w-4"/></TabsTrigger>
+                            <TabsTrigger value="interactions"><ClipboardList className="h-4 w-4"/></TabsTrigger>
+                            <TabsTrigger value="orders"><ShoppingCart className="h-4 w-4"/></TabsTrigger>
+                            <TabsTrigger value="stock"><Package className="h-4 w-4"/></TabsTrigger>
+                          </TabsList>
+                          <TabsContent value="details" className="flex-1 overflow-hidden">
+                             <ScrollArea className="h-full pr-6 -mr-6">
+                                <div className="space-y-4 py-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="name"><User className="inline-block mr-2 h-4 w-4" />Customer Name</Label>
+                                        <Input id="name" defaultValue={selectedCustomer.name} onBlur={(e) => handleFieldChange(selectedCustomer.id, 'name', e.target.value)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="contactPerson"><User className="inline-block mr-2 h-4 w-4" />Contact Person</Label>
+                                        <Input id="contactPerson" defaultValue={selectedCustomer.contactPerson} onBlur={(e) => handleFieldChange(selectedCustomer.id, 'contactPerson', e.target.value)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="town"><MapPin className="inline-block mr-2 h-4 w-4" />Town</Label>
+                                        <Input id="town" defaultValue={selectedCustomer.town} onBlur={(e) => handleFieldChange(selectedCustomer.id, 'town', e.target.value)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="address"><MapPin className="inline-block mr-2 h-4 w-4" />Address</Label>
+                                        <Input id="address" defaultValue={selectedCustomer.address} onBlur={(e) => handleFieldChange(selectedCustomer.id, 'address', e.target.value)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="phone"><Phone className="inline-block mr-2 h-4 w-4" />Phone</Label>
+                                        <Input id="phone" defaultValue={selectedCustomer.phone} onBlur={(e) => handleFieldChange(selectedCustomer.id, 'phone', e.target.value)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="email"><Mail className="inline-block mr-2 h-4 w-4" />Email</Label>
+                                        <Input id="email" defaultValue={selectedCustomer.email} onBlur={(e) => handleFieldChange(selectedCustomer.id, 'email', e.target.value)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="status"><Badge className="mr-2" />Status</Label>
+                                        <Select
+                                            defaultValue={selectedCustomer.status}
+                                            onValueChange={(value: Customer['status']) => handleStatusChange(selectedCustomer.id, value)}
+                                        >
+                                            <SelectTrigger id="status" className="w-full">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                            <SelectItem value="Active">Active</SelectItem>
+                                            <SelectItem value="Inactive">Inactive</SelectItem>
+                                            <SelectItem value="Lead">Lead</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
+                            </ScrollArea>
+                          </TabsContent>
+                          <TabsContent value="interactions" className="flex-1 overflow-hidden">
+                             <ScrollArea className="h-full pr-6 -mr-6">
+                                <div className="space-y-4 py-4">
                                     {customerInteractions.length > 0 ? customerInteractions.map(interaction => (
                                         <div key={interaction.id} className="text-sm">
                                             <div className="flex justify-between items-center">
@@ -322,11 +374,49 @@ export default function CustomersPage() {
                                             </div>
                                             <p className="text-muted-foreground whitespace-pre-wrap pl-2 border-l-2 ml-2 mt-1">{interaction.notes}</p>
                                         </div>
-                                    )) : <p className="text-muted-foreground text-sm text-center">No interactions logged yet.</p>}
+                                    )) : <p className="text-muted-foreground text-sm text-center pt-10">No interactions logged yet.</p>}
                                 </div>
-                            </div>
-                        </div>
-                        </ScrollArea>
+                             </ScrollArea>
+                          </TabsContent>
+                          <TabsContent value="orders" className="flex-1 overflow-hidden">
+                               <ScrollArea className="h-full pr-6 -mr-6">
+                                <div className="space-y-4 py-4">
+                                    {customerOrders.length > 0 ? customerOrders.map(order => (
+                                        <div key={order.id} className="text-sm p-3 rounded-md border">
+                                            <div className="flex justify-between items-center font-medium">
+                                                <p>{format(new Date(order.date), "PPP")}</p>
+                                                <p>R{getOrderTotal(order.items).toFixed(2)}</p>
+                                            </div>
+                                             <Separator className="my-2"/>
+                                             <ul className="text-muted-foreground list-disc pl-5">
+                                               {Array.from(order.items.entries()).map(([productId, quantity]) => {
+                                                  const product = products.find(p => p.id === productId);
+                                                  return (
+                                                    <li key={productId}>
+                                                      {product ? `${product.name} x${quantity}` : `Unknown Product x${quantity}`}
+                                                    </li>
+                                                  )
+                                               })}
+                                             </ul>
+                                        </div>
+                                    )) : <p className="text-muted-foreground text-sm text-center pt-10">No orders placed yet.</p>}
+                                </div>
+                               </ScrollArea>
+                          </TabsContent>
+                           <TabsContent value="stock" className="flex-1 overflow-hidden">
+                               <ScrollArea className="h-full pr-6 -mr-6">
+                                <div className="space-y-2 py-4">
+                                    {stockedProducts.length > 0 ? stockedProducts.map(productName => (
+                                        <div key={productName} className="text-sm p-2 rounded-md bg-muted flex items-center">
+                                            <Package className="h-4 w-4 mr-2 text-muted-foreground"/>
+                                            <span>{productName}</span>
+                                        </div>
+                                    )) : <p className="text-muted-foreground text-sm text-center pt-10">No recent stock check data available.</p>}
+                                </div>
+                               </ScrollArea>
+                          </TabsContent>
+                        </Tabs>
+                        
                         <SheetFooter className="pt-4 mt-auto">
                             <AlertDialog>
                                 <AlertDialogTrigger asChild>
@@ -360,5 +450,3 @@ export default function CustomersPage() {
     </div>
   );
 }
-
-    
