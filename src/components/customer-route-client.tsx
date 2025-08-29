@@ -190,10 +190,10 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
 
     if (checkedProducts.length > 0) {
         let checklistText = "\n\n---\n*Product Stock Check:*\n";
-        products.forEach(product => {
-            const isChecked = productChecklist.get(product.id);
-            if (isChecked) {
-                 checklistText += `- ${product.name}: In Stock\n`;
+        checkedProducts.forEach(([productId]) => {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                checklistText += `- ${product.name}: In Stock\n`;
             }
         });
         noteToSave += checklistText;
