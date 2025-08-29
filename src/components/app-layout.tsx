@@ -86,7 +86,7 @@ const menuItems = [
     icon: Camera,
   },
   {
-    href: "/",
+    href: "/map",
     label: "Customer Map",
     icon: MapPin,
   },
@@ -126,7 +126,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href + item.label}>
-                <Link href={item.href}>
+                <Link href={item.href} target={item.href === '/map' ? '_blank' : undefined}>
                   <SidebarMenuButton
                     isActive={pathname === item.href}
                     tooltip={item.label}
