@@ -28,19 +28,19 @@ export function PlanningCalendar() {
     }, []);
 
     const selectedDate = date || new Date();
-    const customersForSelectedDate = getRouteForDate(selectedDate).map(rc => rc.id);
-    const uniqueTowns = Array.from(new Set(customers.map(c => c.town).filter(Boolean)));
+    const customersForSelectedDate = isClient ? getRouteForDate(selectedDate).map(rc => rc.id) : [];
+    const uniqueTowns = isClient ? Array.from(new Set(customers.map(c => c.town).filter(Boolean))) : [];
 
 
-    const customersOnRoute = customers.filter(c => customersForSelectedDate.includes(c.id));
+    const customersOnRoute = isClient ? customers.filter(c => customersForSelectedDate.includes(c.id)) : [];
     
-    const customersNotOnRoute = customers
+    const customersNotOnRoute = isClient ? customers
         .filter(c => !customersForSelectedDate.includes(c.id))
         .filter(c => 
             (c.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
             (c.town && c.town.toLowerCase().includes(searchTerm.toLowerCase()))) &&
             (selectedTown === 'all' || c.town === selectedTown)
-        );
+        ) : [];
     
     if (!isClient) {
         return (

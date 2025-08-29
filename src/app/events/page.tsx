@@ -75,7 +75,7 @@ export default function EventsPage() {
         resetDialog();
     };
 
-    const eventsForSelectedDay = selectedDate ? events.filter(e => isSameDay(new Date(e.date), selectedDate)) : [];
+    const eventsForSelectedDay = selectedDate && isClient ? events.filter(e => isSameDay(new Date(e.date), selectedDate)) : [];
 
     const getEventTypeStyles = (type: AppEvent['type']) => {
         switch (type) {

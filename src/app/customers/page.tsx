@@ -104,10 +104,10 @@ export default function CustomersPage() {
     });
   }
 
-  const filteredCustomers = customers.filter(customer =>
+  const filteredCustomers = isClient ? customers.filter(customer =>
     (customer.name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
     (customer.town?.toLowerCase() || '').includes(searchTerm.toLowerCase())
-  );
+  ) : [];
 
   const customerInteractions = selectedCustomer ? interactions
     .filter(i => i.customerId === selectedCustomer.id)
@@ -471,7 +471,5 @@ export default function CustomersPage() {
     </div>
   );
 }
-
-    
 
     

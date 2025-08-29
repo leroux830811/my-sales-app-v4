@@ -77,8 +77,8 @@ export default function RemindersPage() {
     setReminderNotes("");
   };
 
-  const customerReminders = reminders.filter(r => r.customerId && !r.isComplete);
-  const generalReminders = reminders.filter(r => !r.customerId && !r.isComplete);
+  const customerReminders = isClient ? reminders.filter(r => r.customerId && !r.isComplete) : [];
+  const generalReminders = isClient ? reminders.filter(r => !r.customerId && !r.isComplete) : [];
 
   if (!isClient) {
     return (
@@ -268,7 +268,5 @@ export default function RemindersPage() {
     </div>
   );
 }
-
-    
 
     
