@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Bell, ListOrdered, Map, UserCheck, TrendingUp, CalendarCheck2, User } from "lucide-react";
+import { Bell, ListOrdered, Map, UserCheck, TrendingUp, CalendarCheck2, User, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useOrders } from "@/context/order-context";
 import { useReminders } from "@/context/reminder-context";
@@ -16,6 +16,28 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Area, AreaChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { useEvents } from '@/context/event-context';
+import GoogleMapEmbed from '@/components/google-map-embed';
+import type { Customer } from '@/lib/data';
+
+
+type Location = {
+  lat: number;
+  lng: number;
+  name: string;
+}
+
+const parseLocation = (customer: Customer): Location | null => {
+    if (!customer.address || !customer.address.startsWith("Pinned Location:")) return null;
+    const parts = customer.address.replace("Pinned Location:", "").trim().split(',');
+    if (parts.length !== 2) return null;
+
+    const lat = parseFloat(parts[0]);
+    const lng = parseFloat(parts[1]);
+
+    if (isNaN(lat) || isNaN(lng)) return null;
+
+    return { lat, lng, name: customer.name };
+}
 
 
 export default function DashboardPage() {
@@ -77,6 +99,10 @@ export default function DashboardPage() {
     });
     return data;
   }, [orders, products]);
+  
+  const pinnedCustomerLocations = React.useMemo(() => {
+    return customers.map(parseLocation).filter((l): l is Location => l !== null);
+  }, [customers]);
 
 
   return (
@@ -170,62 +196,80 @@ export default function DashboardPage() {
             </Card>
         </Link>
       </div>
-       <Card>
-          <CardHeader>
-            <CardTitle>Last 7 Days Sales</CardTitle>
-            <CardDescription>A summary of your sales performance over the past week.</CardDescription>
-          </CardHeader>
-          <CardContent>
-             {isClient ? (
-                <ChartContainer config={{
-                    sales: {
-                      label: "Sales",
-                      color: "hsl(var(--chart-1))",
-                    },
-                }} className="h-[200px] w-full">
-                     <AreaChart data={chartData} accessibilityLayer margin={{ left: 12, right: 12 }}>
-                        <CartesianGrid vertical={false} />
-                        <XAxis
-                            dataKey="date"
-                            tickLine={false}
-                            tickMargin={10}
-                            axisLine={false}
-                        />
-                         <YAxis
-                            tickLine={false}
-                            axisLine={false}
-                            tickMargin={10}
-                            tickFormatter={(value) => `R${typeof value === 'number' ? value / 1000 : 0}k`}
-                        />
-                        <ChartTooltip 
-                            cursor={false} 
-                            content={<ChartTooltipContent 
-                                formatter={(value) => typeof value === 'number' ? `R${value.toFixed(2)}` : 'N/A'} 
-                                indicator="dot" 
-                            />} 
-                        />
-                        <defs>
-                            <linearGradient id="fillSales" x1="0" y1="0" x2="0" y2="1">
-                                <stop
-                                offset="5%"
-                                stopColor="var(--color-sales)"
-                                stopOpacity={0.8}
-                                />
-                                <stop
-                                offset="95%"
-                                stopColor="var(--color-sales)"
-                                stopOpacity={0.1}
-                                />
-                            </linearGradient>
-                        </defs>
-                        <Area dataKey="total" type="natural" fill="url(#fillSales)" stroke="var(--color-sales)" stackId="a" />
-                    </AreaChart>
-                </ChartContainer>
-             ) : (
-                <Skeleton className="h-[200px] w-full" />
-             )}
-          </CardContent>
-        </Card>
+      <div className="grid gap-4 md:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Last 7 Days Sales</CardTitle>
+              <CardDescription>A summary of your sales performance over the past week.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isClient ? (
+                  <ChartContainer config={{
+                      sales: {
+                        label: "Sales",
+                        color: "hsl(var(--chart-1))",
+                      },
+                  }} className="h-[200px] w-full">
+                      <AreaChart data={chartData} accessibilityLayer margin={{ left: 12, right: 12 }}>
+                          <CartesianGrid vertical={false} />
+                          <XAxis
+                              dataKey="date"
+                              tickLine={false}
+                              tickMargin={10}
+                              axisLine={false}
+                          />
+                          <YAxis
+                              tickLine={false}
+                              axisLine={false}
+                              tickMargin={10}
+                              tickFormatter={(value) => `R${typeof value === 'number' ? value / 1000 : 0}k`}
+                          />
+                          <ChartTooltip 
+                              cursor={false} 
+                              content={<ChartTooltipContent 
+                                  formatter={(value) => typeof value === 'number' ? `R${value.toFixed(2)}` : 'N/A'} 
+                                  indicator="dot" 
+                              />} 
+                          />
+                          <defs>
+                              <linearGradient id="fillSales" x1="0" y1="0" x2="0" y2="1">
+                                  <stop
+                                  offset="5%"
+                                  stopColor="var(--color-sales)"
+                                  stopOpacity={0.8}
+                                  />
+                                  <stop
+                                  offset="95%"
+                                  stopColor="var(--color-sales)"
+                                  stopOpacity={0.1}
+                                  />
+                              </linearGradient>
+                          </defs>
+                          <Area dataKey="total" type="natural" fill="url(#fillSales)" stroke="var(--color-sales)" stackId="a" />
+                      </AreaChart>
+                  </ChartContainer>
+              ) : (
+                  <Skeleton className="h-[200px] w-full" />
+              )}
+            </CardContent>
+          </Card>
+          <Card>
+             <CardHeader>
+              <CardTitle>Customer Map</CardTitle>
+              <CardDescription>A view of your customers with pinned locations.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="h-[200px] w-full bg-muted rounded-md">
+                    {isClient ? (
+                        <GoogleMapEmbed locations={pinnedCustomerLocations} />
+                    ) : (
+                        <Skeleton className="h-[200px] w-full" />
+                    )}
+                </div>
+            </CardContent>
+          </Card>
+      </div>
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
         <Card className="xl:col-span-1">
           <CardHeader>
@@ -350,5 +394,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
