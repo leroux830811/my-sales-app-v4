@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ProductsPage() {
     const { products, setProducts } = useProducts();
@@ -33,6 +34,11 @@ export default function ProductsPage() {
     const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
     const [manualPhoneNumber, setManualPhoneNumber] = useState("");
     const [sendToOption, setSendToOption] = useState<'customer' | 'manual'>('customer');
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
 
 
     const handleExport = () => {
@@ -225,7 +231,14 @@ export default function ProductsPage() {
                 />
             </div>
             <div ref={catalogRef} className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {filteredProducts.map((product) => (
+                {!isClient && (
+                    <>
+                        <Skeleton className="h-[420px]" />
+                        <Skeleton className="h-[420px]" />
+                        <Skeleton className="h-[420px]" />
+                    </>
+                )}
+                {isClient && filteredProducts.map((product) => (
                     <Card key={product.id}>
                         <CardHeader>
                             <div className="relative h-48 w-full mb-4 cursor-pointer" onClick={() => handleImageClick(product.id)}>
@@ -258,6 +271,9 @@ export default function ProductsPage() {
                         </CardFooter>
                     </Card>
                 ))}
+                 {isClient && filteredProducts.length === 0 && (
+                    <p className="text-muted-foreground col-span-full text-center">No products match your search.</p>
+                )}
             </div>
         </div>
     );
