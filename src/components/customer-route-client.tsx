@@ -105,7 +105,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
   const todaysRoute = useMemo(() => getTodaysRoute(), [getTodaysRoute]);
   
   const uncompletedRouteCustomers = useMemo(() => {
-    // Show only customers that have not been completed yet in the dropdown
+    // Show only customers that have not been completed yet
     const uncompletedCustomerIds = todaysRoute.filter(rc => !rc.completed).map(rc => rc.id);
     return customers.filter(c => uncompletedCustomerIds.includes(c.id));
   }, [customers, todaysRoute]);
@@ -121,8 +121,6 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
   const filteredChecklistProducts = products.filter(product =>
     (product.name || "").toLowerCase().includes(checklistProductSearch.toLowerCase())
   );
-
-  const customerList = mode === 'route' ? uncompletedRouteCustomers : customers;
 
   useEffect(() => {
     // Reset selected customer when mode changes
@@ -410,7 +408,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
   };
 
 
-  if (!customers || !products) {
+  if (!isClient || !customers || !products) {
     return (
         <Card className="flex items-center justify-center h-96">
             <div className="text-center text-muted-foreground">
@@ -477,7 +475,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                 <div>
                     {mode === 'route' ? (
                         <>
-                            <CardTitle>Today's Route ({isClient ? uncompletedRouteCustomers.length : '...'} remaining)</CardTitle>
+                            <CardTitle>Today's Route ({uncompletedRouteCustomers.length} remaining)</CardTitle>
                             <CardDescription>Select a customer to begin your call.</CardDescription>
                         </>
                     ) : (
@@ -503,7 +501,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
         </CardHeader>
         <CardContent>
             {mode === 'route' ? (
-                isClient && todaysRoute.length > 0 ? (
+                todaysRoute.length > 0 ? (
                     <div className="flex flex-wrap gap-4">
                         {todaysRoute.map(routeCustomer => {
                              const customer = customers.find(c => c.id === routeCustomer.id);
@@ -533,7 +531,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                     </div>
                 ) : (
                      <p className="text-muted-foreground text-sm">
-                        {isClient ? (uncompletedRouteCustomers.length === 0 && todaysRoute.length > 0 ? "Congratulations! You've completed all calls for today." : "No customers planned for today.") : "Loading route..."}
+                        {uncompletedRouteCustomers.length === 0 && todaysRoute.length > 0 ? "Congratulations! You've completed all calls for today." : "No customers planned for today."}
                     </p>
                 )
             ) : (
@@ -790,3 +788,5 @@ export default function CustomerRouteClient() {
     </Suspense>
   )
 }
+
+    
