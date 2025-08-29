@@ -1,19 +1,19 @@
 {
   "name": "Deli Sales Pro",
   "short_name": "Sales Pro",
-  "description": "A CRM for sales representatives in the deli industry.",
+  "description": "A CRM for sales representatives in the food and deli industry.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5F5DC",
-  "theme_color": "#D4A373",
+  "background_color": "#ffffff",
+  "theme_color": "#8f7a6a",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
