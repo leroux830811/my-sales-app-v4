@@ -13,7 +13,7 @@ import { format, subDays, startOfDay, isFuture, parseISO } from "date-fns";
 import { useProducts } from "@/context/product-context";
 import { useCustomers } from "@/context/customer-context";
 import { Skeleton } from '@/components/ui/skeleton';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
+import { Area, AreaChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { useEvents } from '@/context/event-context';
 
@@ -182,8 +182,8 @@ export default function DashboardPage() {
                       label: "Sales",
                       color: "hsl(var(--chart-1))",
                     },
-                }} className="h-[250px] w-full">
-                     <BarChart data={chartData} accessibilityLayer>
+                }} className="h-[200px] w-full">
+                     <AreaChart data={chartData} accessibilityLayer margin={{ left: 12, right: 12 }}>
                         <CartesianGrid vertical={false} />
                         <XAxis
                             dataKey="date"
@@ -195,20 +195,34 @@ export default function DashboardPage() {
                             tickLine={false}
                             axisLine={false}
                             tickMargin={10}
-                            tickFormatter={(value) => `R${value / 1000}k`}
+                            tickFormatter={(value) => `R${typeof value === 'number' ? value / 1000 : 0}k`}
                         />
                         <ChartTooltip 
                             cursor={false} 
                             content={<ChartTooltipContent 
-                                formatter={(value) => `R${value.toFixed(2)}`} 
+                                formatter={(value) => typeof value === 'number' ? `R${value.toFixed(2)}` : 'N/A'} 
                                 indicator="dot" 
                             />} 
                         />
-                        <Bar dataKey="total" fill="var(--color-sales)" radius={4} />
-                    </BarChart>
+                        <defs>
+                            <linearGradient id="fillSales" x1="0" y1="0" x2="0" y2="1">
+                                <stop
+                                offset="5%"
+                                stopColor="var(--color-sales)"
+                                stopOpacity={0.8}
+                                />
+                                <stop
+                                offset="95%"
+                                stopColor="var(--color-sales)"
+                                stopOpacity={0.1}
+                                />
+                            </linearGradient>
+                        </defs>
+                        <Area dataKey="total" type="natural" fill="url(#fillSales)" stroke="var(--color-sales)" stackId="a" />
+                    </AreaChart>
                 </ChartContainer>
              ) : (
-                <Skeleton className="h-[250px] w-full" />
+                <Skeleton className="h-[200px] w-full" />
              )}
           </CardContent>
         </Card>
@@ -336,3 +350,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
