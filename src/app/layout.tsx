@@ -1,8 +1,8 @@
 
 import type { Metadata } from 'next';
 import './globals.css';
-import { AppLayout } from '@/components/app-layout';
 import { AppProvider } from '@/context/app-provider';
+import AppClientLayout from '@/components/app-client-layout';
 
 export const metadata: Metadata = {
   title: 'BB Sales Pro',
@@ -28,9 +28,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <AppProvider>
-            <AppLayout>
+            <AppClientLayout>
                 {children}
-            </AppLayout>
+            </AppClientLayout>
         </AppProvider>
       </body>
     </html>
