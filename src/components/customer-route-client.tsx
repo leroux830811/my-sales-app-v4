@@ -56,7 +56,7 @@ interface CustomerRouteClientProps {
     mode?: 'route' | 'all';
 }
 
-function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRouteClientProps) {
+function CustomerRouteClient({ mode: initialMode = 'route' }: CustomerRouteClientProps) {
   const searchParams = useSearchParams();
   const initialTab = searchParams.get('tab') || 'notes';
 
@@ -83,7 +83,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
   const [competitorNoteText, setCompetitorNoteText] = useState("");
   const [order, setOrder] = useState<Map<string, number>>(new Map());
   const [stockReturnItems, setStockReturnItems] = useState<Map<string, number>>(new Map());
-  const [stockReturnReason, setStockReturnReason]_ = useState("");
+  const [stockReturnReason, setStockReturnReason] = useState("");
   const [productSearch, setProductSearch] = useState("");
   const [checklistProductSearch, setChecklistProductSearch] = useState("");
   const [isCameraOpen, setIsCameraOpen] = useState(false);
@@ -139,7 +139,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
     setSelectedCustomerId(customerId);
     setOrder(new Map()); 
     setStockReturnItems(new Map());
-    setStockReturnReason_("");
+    setStockReturnReason("");
 
     const customerInteractions = interactions
       .filter(i => i.customerId === customerId && i.notes.includes('*Product Stock Check:*'))
@@ -299,7 +299,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
 
     toast({ title: "Return Processed & Saved", description: "The stock return has been saved and formatted for WhatsApp." });
     setStockReturnItems(new Map());
-    setStockReturnReason_("");
+    setStockReturnReason("");
     handleInteractionCompletion();
   }
 
@@ -618,81 +618,83 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                   </TooltipProvider>
 
                   <TabsContent value="interaction">
-                     <div className="space-y-4">
-                        <Card>
-                             <CardHeader>
-                                <CardTitle>Interaction Notes</CardTitle>
-                                <CardDescription>Log general notes and take photos.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <Textarea 
-                                    placeholder={`Add a note about ${selectedCustomer.name}...`} 
-                                    className="mb-2"
-                                    value={noteText}
-                                    onChange={(e) => setNoteText(e.target.value)}
-                                />
-                                <div className="flex gap-2 mt-2">
-                                    <Button size="sm" onClick={() => handleSaveNote('Meeting', noteText, setNoteText)}>Save & Complete Call</Button>
-                                    <Button size="sm" variant="outline" onClick={() => {setIsCameraOpen(true); setCameraPurpose('interaction');}}>
-                                        <Camera className="mr-2 h-4 w-4"/>
-                                        Add Photo
-                                    </Button>
-                                    <Button size="sm" variant="outline" onClick={() => setIsCalculatorOpen(true)}><Calculator className="mr-2 h-4 w-4"/> Margin Calculator</Button>
-                                </div>
-                            </CardContent>
-                        </Card>
-                         <Card>
-                            <CardHeader>
-                                <CardTitle>Product Stock Check</CardTitle>
-                                <CardDescription>Check the products available on the shelf.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="relative mb-2">
-                                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                                    <Input
-                                        type="search"
-                                        placeholder="Search product list..."
-                                        className="w-full pl-8 h-9"
-                                        value={checklistProductSearch}
-                                        onChange={(e) => setChecklistProductSearch(e.target.value)}
+                    <Card>
+                        <CardContent className="pt-6 space-y-4">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Interaction Notes</CardTitle>
+                                    <CardDescription>Log general notes and take photos.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <Textarea 
+                                        placeholder={`Add a note about ${selectedCustomer.name}...`} 
+                                        className="mb-2"
+                                        value={noteText}
+                                        onChange={(e) => setNoteText(e.target.value)}
                                     />
-                                </div>
-                                <ScrollArea className="h-40 border rounded-md p-4">
-                                    <div className="space-y-3">
-                                        {filteredChecklistProducts.map(product => (
-                                                <div key={product.id} className="flex items-center space-x-2">
-                                                <Checkbox 
-                                                    id={`product-${product.id}`} 
-                                                    checked={productChecklist.get(product.id) || false}
-                                                    onCheckedChange={(checked) => handleProductChecklistChange(product.id, !!checked)}
-                                                />
-                                                <Label htmlFor={`product-${product.id}`} className="font-normal cursor-pointer">{product.name} ({product.size})</Label>
-                                            </div>
-                                        ))}
-                                        {filteredChecklistProducts.length === 0 && <p className="text-muted-foreground text-sm text-center py-4">No products found.</p>}
+                                    <div className="flex gap-2 mt-2">
+                                        <Button size="sm" onClick={() => handleSaveNote('Meeting', noteText, setNoteText)}>Save & Complete Call</Button>
+                                        <Button size="sm" variant="outline" onClick={() => {setIsCameraOpen(true); setCameraPurpose('interaction');}}>
+                                            <Camera className="mr-2 h-4 w-4"/>
+                                            Add Photo
+                                        </Button>
+                                        <Button size="sm" variant="outline" onClick={() => setIsCalculatorOpen(true)}><Calculator className="mr-2 h-4 w-4"/> Margin Calculator</Button>
                                     </div>
-                                </ScrollArea>
-                            </CardContent>
-                         </Card>
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Past Interactions</CardTitle>
-                            </CardHeader>
-                             <CardContent>
-                                <ScrollArea className="h-40">
-                                    <div className="space-y-4">
-                                        {customerInteractions.filter(i => i.type !== 'Competitor Activity').map(interaction => (
-                                            <div key={interaction.id} className="text-sm">
-                                                <p className="font-medium">{format(new Date(interaction.date), "PPP")} - {interaction.type}</p>
-                                                <p className="text-muted-foreground whitespace-pre-wrap pl-2 border-l-2 ml-2 mt-1">{interaction.notes}</p>
-                                            </div>
-                                        ))}
-                                            {customerInteractions.filter(i => i.type !== 'Competitor Activity').length === 0 && <p className="text-muted-foreground text-sm">No past interactions logged.</p>}
+                                </CardContent>
+                            </Card>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Product Stock Check</CardTitle>
+                                    <CardDescription>Check the products available on the shelf.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="relative mb-2">
+                                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                        <Input
+                                            type="search"
+                                            placeholder="Search product list..."
+                                            className="w-full pl-8 h-9"
+                                            value={checklistProductSearch}
+                                            onChange={(e) => setChecklistProductSearch(e.target.value)}
+                                        />
                                     </div>
-                                </ScrollArea>
-                             </CardContent>
-                        </Card>
-                    </div>
+                                    <ScrollArea className="h-40 border rounded-md p-4">
+                                        <div className="space-y-3">
+                                            {filteredChecklistProducts.map(product => (
+                                                    <div key={product.id} className="flex items-center space-x-2">
+                                                    <Checkbox 
+                                                        id={`product-${product.id}`} 
+                                                        checked={productChecklist.get(product.id) || false}
+                                                        onCheckedChange={(checked) => handleProductChecklistChange(product.id, !!checked)}
+                                                    />
+                                                    <Label htmlFor={`product-${product.id}`} className="font-normal cursor-pointer">{product.name} ({product.size})</Label>
+                                                </div>
+                                            ))}
+                                            {filteredChecklistProducts.length === 0 && <p className="text-muted-foreground text-sm text-center py-4">No products found.</p>}
+                                        </div>
+                                    </ScrollArea>
+                                </CardContent>
+                            </Card>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Past Interactions</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <ScrollArea className="h-40">
+                                        <div className="space-y-4">
+                                            {customerInteractions.filter(i => i.type !== 'Competitor Activity').map(interaction => (
+                                                <div key={interaction.id} className="text-sm">
+                                                    <p className="font-medium">{format(new Date(interaction.date), "PPP")} - {interaction.type}</p>
+                                                    <p className="text-muted-foreground whitespace-pre-wrap pl-2 border-l-2 ml-2 mt-1">{interaction.notes}</p>
+                                                </div>
+                                            ))}
+                                                {customerInteractions.filter(i => i.type !== 'Competitor Activity').length === 0 && <p className="text-muted-foreground text-sm">No past interactions logged.</p>}
+                                        </div>
+                                    </ScrollArea>
+                                </CardContent>
+                            </Card>
+                        </CardContent>
+                    </Card>
                   </TabsContent>
                    <TabsContent value="promotions">
                      <Card>
@@ -701,7 +703,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                             <CardDescription>Use this list to show the customer what's available.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                             <ScrollArea className="h-96">
+                             <ScrollArea className="h-[500px]">
                                 <div className="space-y-4">
                                     {products.map((product) => (
                                          <div key={product.id} className="flex items-center gap-4">
@@ -808,7 +810,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                                 id="return-reason" 
                                 placeholder="e.g., Damaged, Expired" 
                                 value={stockReturnReason} 
-                                onChange={(e) => setStockReturnReason_(e.target.value)} 
+                                onChange={(e) => setStockReturnReason(e.target.value)} 
                             />
                             </div>
                             <Button className="w-full" onClick={handleProcessReturn} disabled={stockReturnItems.size === 0}>
@@ -832,11 +834,4 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
   );
 }
 
-
-export default function CustomerRouteClient() {
-  return (
-    <Suspense fallback={<div>Loading Route...</div>}>
-      <CustomerRouteClientInternal />
-    </Suspense>
-  )
-}
+export default CustomerRouteClient;
