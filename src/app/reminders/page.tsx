@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Bell, Calendar as CalendarIcon, PlusCircle, Check, ChevronsUpDown } from "lucide-react";
@@ -25,6 +25,7 @@ import { useCustomers } from '@/context/customer-context';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function RemindersPage() {
   const { reminders, addReminder, toggleReminderComplete } = useReminders();
@@ -33,6 +34,11 @@ export default function RemindersPage() {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isCustomerPopoverOpen, setIsCustomerPopoverOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
   
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | undefined>(undefined);
   const [reminderDate, setReminderDate] = useState<Date | undefined>(new Date());
@@ -73,6 +79,27 @@ export default function RemindersPage() {
 
   const customerReminders = reminders.filter(r => r.customerId && !r.isComplete);
   const generalReminders = reminders.filter(r => !r.customerId && !r.isComplete);
+
+  if (!isClient) {
+    return (
+      <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+        <div className="flex items-center justify-between space-y-2">
+          <Skeleton className="h-10 w-48" />
+          <Skeleton className="h-10 w-36" />
+        </div>
+        <Skeleton className="h-10 w-full" />
+        <Card>
+          <CardContent className="pt-6">
+            <div className="space-y-6">
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -241,5 +268,7 @@ export default function RemindersPage() {
     </div>
   );
 }
+
+    
 
     

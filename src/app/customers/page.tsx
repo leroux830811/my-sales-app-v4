@@ -175,14 +175,13 @@ export default function CustomersPage() {
       
       {/* Mobile Card View */}
       <div className="md:hidden space-y-3">
-        {!isClient && (
+        {!isClient ? (
             <div className="space-y-3">
                 <Skeleton className="h-20 w-full" />
                 <Skeleton className="h-20 w-full" />
                 <Skeleton className="h-20 w-full" />
             </div>
-        )}
-        {isClient && filteredCustomers.map(customer => (
+        ) : filteredCustomers.map(customer => (
            <Card key={customer.id} onClick={() => setSelectedCustomer(customer)} className="cursor-pointer">
               <CardContent className="p-4 flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -218,7 +217,7 @@ export default function CustomersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {!isClient && (
+            {!isClient ? (
                 <TableRow>
                     <TableCell colSpan={5}>
                         <div className="space-y-2">
@@ -228,8 +227,7 @@ export default function CustomersPage() {
                         </div>
                     </TableCell>
                 </TableRow>
-            )}
-            {isClient && filteredCustomers.map((customer) => (
+            ) : filteredCustomers.map((customer) => (
               <TableRow key={customer.id} onClick={() => setSelectedCustomer(customer)} className="cursor-pointer">
                 <TableCell className="font-medium">{customer.name}</TableCell>
                 <TableCell>{customer.town}</TableCell>
@@ -473,5 +471,7 @@ export default function CustomersPage() {
     </div>
   );
 }
+
+    
 
     

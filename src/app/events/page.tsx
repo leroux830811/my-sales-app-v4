@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar } from "@/components/ui/calendar";
 import { useEvents } from '@/context/event-context';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -20,6 +20,7 @@ import type { AppEvent } from '@/lib/data';
 import { useCustomers } from '@/context/customer-context';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 export default function EventsPage() {
@@ -28,6 +29,11 @@ export default function EventsPage() {
     const { toast } = useToast();
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+      setIsClient(true);
+    }, []);
 
     // New Event State
     const [eventTitle, setEventTitle] = useState("");
@@ -79,6 +85,31 @@ export default function EventsPage() {
             case 'Other': return 'bg-gray-100 border-gray-500 text-gray-800';
             default: return 'bg-gray-100 border-gray-500 text-gray-800';
         }
+    }
+
+    if (!isClient) {
+        return (
+            <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+                <div className="flex items-center justify-between space-y-2">
+                    <Skeleton className="h-10 w-64" />
+                    <Skeleton className="h-10 w-32" />
+                </div>
+                <Card className="h-full">
+                    <CardContent className="flex flex-col md:flex-row gap-6 p-4">
+                        <div className="flex-1 md:border-r md:pr-6">
+                            <Skeleton className="h-[300px] w-full" />
+                        </div>
+                        <div className="md:w-2/3 flex-1 flex flex-col">
+                            <Skeleton className="h-8 w-1/2 mb-4" />
+                            <div className="space-y-4">
+                                <Skeleton className="h-24 w-full" />
+                                <Skeleton className="h-24 w-full" />
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+        );
     }
 
     return (
@@ -255,3 +286,5 @@ export default function EventsPage() {
         </div>
     );
 }
+
+    
