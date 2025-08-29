@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { useCustomers } from '@/context/customer-context';
 import type { Customer, Product, StockReturn, Interaction, Reminder } from '@/lib/data';
-import { FilePlus, PlusCircle, Palette, Download, Calendar as CalendarIcon, SlidersHorizontal, ArrowLeftRight, ChevronDown, Trash2, HardDriveDownload, HardDriveUpload, Printer } from 'lucide-react';
+import { FilePlus, PlusCircle, Palette, Download, Calendar as CalendarIcon, SlidersHorizontal, ArrowLeftRight, ChevronDown, Trash2, HardDriveDownload, HardDriveUpload, Printer, Upload } from 'lucide-react';
 import { useProducts } from '@/context/product-context';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTheme } from '@/context/theme-context';
@@ -64,6 +64,7 @@ export default function SettingsPage() {
     } = useTheme();
     const { toast } = useToast();
     const backupInputRef = useRef<HTMLInputElement>(null);
+    const logoInputRef = useRef<HTMLInputElement>(null);
 
     // Add Customer State
     const [isAddCustomerOpen, setIsAddCustomerOpen] = useState(false);
@@ -385,6 +386,18 @@ export default function SettingsPage() {
         reader.readAsText(file);
     };
 
+    const handleLogoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setLogo(reader.result as string);
+                toast({ title: "Logo updated", description: "Your new app logo has been set." });
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     const generatePrintableReport = () => {
         if (!printDateRange?.from || !printDateRange?.to) {
             toast({ title: "Date range not selected", description: "Please select a start and end date.", variant: "destructive" });
@@ -506,6 +519,13 @@ export default function SettingsPage() {
                 accept=".json"
                 onChange={handleRestoreBackup}
             />
+             <input
+                type="file"
+                ref={logoInputRef}
+                className="hidden"
+                accept="image/*"
+                onChange={handleLogoChange}
+            />
             <h2 className="text-3xl font-bold tracking-tight">Settings</h2>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 <Card className="lg:col-span-1">
@@ -618,6 +638,12 @@ export default function SettingsPage() {
                                 </SelectContent>
                             </Select>
                         </div>
+                         <div className="flex items-center justify-between">
+                            <Label htmlFor="logo-upload" className="flex items-center gap-2"><Upload className="h-4 w-4" /> App Logo</Label>
+                            <Button variant="outline" className="w-[180px]" onClick={() => logoInputRef.current?.click()}>
+                                Upload Logo
+                            </Button>
+                        </div>
                     </CardContent>
                 </Card>
 
@@ -718,5 +744,3 @@ export default function SettingsPage() {
         </div>
     );
 }
-
-    

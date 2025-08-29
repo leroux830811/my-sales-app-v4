@@ -99,48 +99,22 @@ const KameeldoringTreeIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { logo, setLogo, sidebarLayout, sidebarBehavior } = useTheme();
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
-
-  const handleLogoClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleLogoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setLogo(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-    if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-    }
-  };
-
+  const { logo, sidebarLayout, sidebarBehavior } = useTheme();
 
   return (
     <SidebarProvider defaultOpen={false}>
-      <input
-        type="file"
-        ref={fileInputRef}
-        className="hidden"
-        accept="image/*"
-        onChange={handleLogoChange}
-      />
       <Sidebar variant={sidebarLayout} collapsible={sidebarBehavior}>
         <SidebarHeader className="group-data-[collapsible=icon]:justify-center">
           <div className="flex items-center gap-2 p-2">
-            <Button variant="ghost" size="icon" className="h-12 w-12" onClick={handleLogoClick}>
-                {logo ? (
-                    <Image src={logo} alt="App Logo" width={32} height={32} className="object-contain h-8 w-8" />
-                ) : (
-                    <KameeldoringTreeIcon className="h-8 w-8 text-primary" />
-                )}
-            </Button>
-            <span className="text-xl font-semibold tracking-tight group-data-[collapsible=icon]:hidden">BB Sales Pro</span>
+            <Link href="/menu">
+                <Button variant="ghost" size="icon" className="h-12 w-12">
+                    {logo ? (
+                        <Image src={logo} alt="App Logo" width={32} height={32} className="object-contain h-8 w-8" />
+                    ) : (
+                        <KameeldoringTreeIcon className="h-8 w-8 text-primary" />
+                    )}
+                </Button>
+            </Link>
           </div>
         </SidebarHeader>
         <SidebarContent>
