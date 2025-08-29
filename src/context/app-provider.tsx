@@ -11,6 +11,7 @@ import { PhotoProvider } from '@/context/photo-context';
 import { ReminderProvider } from '@/context/reminder-context';
 import { RouteProvider } from '@/context/route-context';
 import { StockReturnProvider } from '@/context/stock-return-context';
+import { EventProvider } from './event-context';
 
 export function AppProvider({ children }: { children: ReactNode }) {
     return (
@@ -23,7 +24,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
                                 <ReminderProvider>
                                     <RouteProvider>
                                         <StockReturnProvider>
-                                            {children}
+                                            <EventProvider>
+                                                {children}
+                                            </EventProvider>
                                         </StockReturnProvider>
                                     </RouteProvider>
                                 </ReminderProvider>

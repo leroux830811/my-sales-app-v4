@@ -29,6 +29,7 @@ import {
   MapPin,
   CalendarDays,
   Menu,
+  CalendarCheck2,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useTheme } from "@/context/theme-context";
@@ -48,6 +49,11 @@ const menuItems = [
     href: "/planning",
     label: "Monthly Planning",
     icon: CalendarDays,
+  },
+  {
+    href: "/events",
+    label: "Event Calendar",
+    icon: CalendarCheck2,
   },
   {
     href: "/route",

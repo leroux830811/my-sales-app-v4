@@ -16,6 +16,7 @@ import {
     MapPin,
     CalendarDays,
     Calculator,
+    CalendarCheck2,
 } from "lucide-react";
 import { MarginCalculator } from "@/components/margin-calculator";
 
@@ -32,6 +33,12 @@ const menuItems = [
     href: "/planning",
     label: "Monthly Planning",
     icon: CalendarDays,
+  },
+  {
+    id: "events",
+    href: "/events",
+    label: "Event Calendar",
+    icon: CalendarCheck2,
   },
   {
     id: "route",

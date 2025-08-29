@@ -51,6 +51,15 @@ export type StockReturn = {
     reason: string;
 }
 
+export type AppEvent = {
+  id: string;
+  date: string;
+  title: string;
+  description: string;
+  type: 'Tasting' | 'Promotion' | 'Meeting' | 'Other';
+};
+
+
 export const customers: Customer[] = [];
 
 export const products: Product[] = [];
@@ -63,4 +72,4 @@ export const orders: Order[] = [];
 
 export const stockReturns: StockReturn[] = [];
 
-    
+export const events: AppEvent[] = [];
