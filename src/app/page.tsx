@@ -4,17 +4,18 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Bell, ListOrdered, Map, UserCheck, TrendingUp } from "lucide-react";
+import { Bell, ListOrdered, Map, UserCheck, TrendingUp, CalendarCheck2, User } from "lucide-react";
 import Link from "next/link";
 import { useOrders } from "@/context/order-context";
 import { useReminders } from "@/context/reminder-context";
 import { useRoute } from "@/context/route-context";
-import { format, subDays, startOfDay } from "date-fns";
+import { format, subDays, startOfDay, isFuture, parseISO } from "date-fns";
 import { useProducts } from "@/context/product-context";
 import { useCustomers } from "@/context/customer-context";
 import { Skeleton } from '@/components/ui/skeleton';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { useEvents } from '@/context/event-context';
 
 
 export default function DashboardPage() {
@@ -23,6 +24,7 @@ export default function DashboardPage() {
   const { getTodaysRoute } = useRoute();
   const { products } = useProducts();
   const { customers } = useCustomers();
+  const { events } = useEvents();
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -34,6 +36,11 @@ export default function DashboardPage() {
 
   const upcomingReminders = reminders.filter(r => !r.isComplete);
   const recentOrders = orders.slice(0, 5);
+
+  const upcomingEvents = events
+    .filter(e => isFuture(parseISO(e.date)) || format(parseISO(e.date), 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd'))
+    .sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .slice(0,5);
   
   const getOrderTotal = (orderItems: Map<string, number>) => {
     let total = 0;
@@ -77,7 +84,7 @@ export default function DashboardPage() {
        <div className="flex items-center justify-between space-y-2">
         <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Today's Route</CardTitle>
@@ -95,6 +102,25 @@ export default function DashboardPage() {
                     <Skeleton className="h-4 w-32" />
                 </>
             )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
+            <CalendarCheck2 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+             {isClient ? (
+                <>
+                    <div className="text-2xl font-bold">{upcomingEvents.length}</div>
+                    <p className="text-xs text-muted-foreground">events coming up</p>
+                </>
+             ) : (
+                <>
+                    <Skeleton className="h-8 w-8 mb-1" />
+                    <Skeleton className="h-4 w-24" />
+                </>
+             )}
           </CardContent>
         </Card>
         <Card>
@@ -178,8 +204,8 @@ export default function DashboardPage() {
              )}
           </CardContent>
         </Card>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="lg:col-span-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
+        <Card className="xl:col-span-1">
           <CardHeader>
             <CardTitle>Recent Orders</CardTitle>
             <CardDescription>A quick look at your last 5 orders.</CardDescription>
@@ -218,7 +244,7 @@ export default function DashboardPage() {
             )}
           </CardContent>
         </Card>
-         <Card className="lg:col-span-3">
+         <Card className="xl:col-span-1">
             <CardHeader>
               <CardTitle>Upcoming Reminders</CardTitle>
               <CardDescription>Your next 5 follow-ups.</CardDescription>
@@ -252,6 +278,49 @@ export default function DashboardPage() {
                  </div>
                ) : isClient && (
                 <p className="text-sm text-muted-foreground">You have no upcoming reminders.</p>
+               )}
+            </CardContent>
+        </Card>
+        <Card className="xl:col-span-1">
+            <CardHeader>
+              <CardTitle>Upcoming Events</CardTitle>
+              <CardDescription>Your next 5 scheduled events.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {!isClient && (
+                    <div className="space-y-4">
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                    </div>
+                )}
+               {isClient && upcomingEvents.length > 0 ? (
+                 <div className="space-y-4">
+                    {upcomingEvents.map(event => {
+                      const customer = event.customerId ? customers.find(c => c.id === event.customerId) : null;
+                      return (
+                        <div key={event.id} className="flex items-start">
+                            <CalendarCheck2 className="h-4 w-4 mr-4 mt-1 text-muted-foreground" />
+                            <div className="flex-1 space-y-1">
+                                <p className="text-sm font-medium leading-none">
+                                    {event.title}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    {format(new Date(event.date), "PPP")}
+                                    {event.startTime && ` at ${event.startTime}`}
+                                </p>
+                                {customer && (
+                                     <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                        <User className="h-3 w-3" /> {customer.name}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                      )
+                    })}
+                 </div>
+               ) : isClient && (
+                <p className="text-sm text-muted-foreground">You have no upcoming events.</p>
                )}
             </CardContent>
         </Card>

@@ -57,6 +57,9 @@ export type AppEvent = {
   title: string;
   description: string;
   type: 'Tasting' | 'Promotion' | 'Meeting' | 'Other';
+  customerId?: string;
+  startTime?: string;
+  endTime?: string;
 };
 
 
