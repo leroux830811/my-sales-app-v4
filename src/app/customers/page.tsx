@@ -27,6 +27,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useOrders } from '@/context/order-context';
 import { useProducts } from '@/context/product-context';
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 
 export default function CustomersPage() {
@@ -308,12 +309,34 @@ export default function CustomersPage() {
                             </div>
                         </SheetHeader>
                         <Tabs defaultValue="details" className="flex-1 flex flex-col min-h-0">
-                          <TabsList className="grid w-full grid-cols-4">
-                            <TabsTrigger value="details"><User className="h-4 w-4"/></TabsTrigger>
-                            <TabsTrigger value="interactions"><ClipboardList className="h-4 w-4"/></TabsTrigger>
-                            <TabsTrigger value="orders"><ShoppingCart className="h-4 w-4"/></TabsTrigger>
-                            <TabsTrigger value="stock"><Package className="h-4 w-4"/></TabsTrigger>
-                          </TabsList>
+                          <TooltipProvider>
+                            <TabsList className="grid w-full grid-cols-4">
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <TabsTrigger value="details"><User className="h-4 w-4"/></TabsTrigger>
+                                </TooltipTrigger>
+                                <TooltipContent><p>Details</p></TooltipContent>
+                              </Tooltip>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <TabsTrigger value="interactions"><ClipboardList className="h-4 w-4"/></TabsTrigger>
+                                </TooltipTrigger>
+                                <TooltipContent><p>Interactions</p></TooltipContent>
+                              </Tooltip>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <TabsTrigger value="orders"><ShoppingCart className="h-4 w-4"/></TabsTrigger>
+                                </TooltipTrigger>
+                                <TooltipContent><p>Orders</p></TooltipContent>
+                              </Tooltip>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <TabsTrigger value="stock"><Package className="h-4 w-4"/></TabsTrigger>
+                                </TooltipTrigger>
+                                <TooltipContent><p>Stock</p></TooltipContent>
+                              </Tooltip>
+                            </TabsList>
+                          </TooltipProvider>
                           <TabsContent value="details" className="flex-1 overflow-hidden">
                              <ScrollArea className="h-full pr-6 -mr-6">
                                 <div className="space-y-4 py-4">
@@ -450,3 +473,5 @@ export default function CustomersPage() {
     </div>
   );
 }
+
+    
