@@ -52,10 +52,10 @@ import { MarginCalculator } from "./margin-calculator";
 
 
 interface CustomerRouteClientProps {
-    mode: 'route' | 'all';
+    mode?: 'route' | 'all';
 }
 
-function CustomerRouteClientInternal({ mode: initialMode }: CustomerRouteClientProps) {
+function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRouteClientProps) {
   const searchParams = useSearchParams();
   const initialTab = searchParams.get('tab') || 'notes';
 
@@ -726,9 +726,7 @@ function CustomerRouteClientInternal({ mode: initialMode }: CustomerRouteClientP
 export default function CustomerRouteClient() {
   return (
     <Suspense fallback={<div>Loading Route...</div>}>
-      <CustomerRouteClientInternal mode="route" />
+      <CustomerRouteClientInternal />
     </Suspense>
   )
 }
-
-    
