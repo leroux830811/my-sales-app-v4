@@ -57,10 +57,6 @@ export default function SettingsPage() {
         setTheme,
         logo,
         setLogo,
-        sidebarLayout,
-        setSidebarLayout,
-        sidebarBehavior,
-        setSidebarBehavior
     } = useTheme();
     const { toast } = useToast();
     const backupInputRef = useRef<HTMLInputElement>(null);
@@ -324,8 +320,6 @@ export default function SettingsPage() {
             photos,
             theme,
             logo,
-            sidebarLayout,
-            sidebarBehavior,
         };
 
         const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
@@ -368,8 +362,6 @@ export default function SettingsPage() {
                 setPhotos(data.photos || []);
                 setTheme(data.theme || 'theme-default');
                 setLogo(data.logo || null);
-                setSidebarLayout(data.sidebarLayout || 'sidebar');
-                setSidebarBehavior(data.sidebarBehavior || 'icon');
 
                 toast({ title: "Restore Successful", description: "Your data has been restored from the backup file." });
 
@@ -616,25 +608,6 @@ export default function SettingsPage() {
                                     <SelectItem value="theme-green">Green</SelectItem>
                                     <SelectItem value="theme-orange">Orange</SelectItem>
                                     <SelectItem value="theme-violet">Violet</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                         <div className="flex items-center justify-between">
-                            <Label htmlFor="sidebar-layout" className="flex items-center gap-2"><SlidersHorizontal className="h-4 w-4" /> Sidebar Layout</Label>
-                            <Select value={sidebarLayout} onValueChange={setSidebarLayout as any}><SelectTrigger id="sidebar-layout" className="w-[180px]"><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="sidebar">Default</SelectItem>
-                                    <SelectItem value="floating">Floating</SelectItem>
-                                    <SelectItem value="inset">Inset</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                         <div className="flex items-center justify-between">
-                            <Label htmlFor="sidebar-behavior" className="flex items-center gap-2"><ArrowLeftRight className="h-4 w-4" /> Sidebar Behavior</Label>
-                            <Select value={sidebarBehavior} onValueChange={setSidebarBehavior as any}><SelectTrigger id="sidebar-behavior" className="w-[180px]"><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="icon">Icon</SelectItem>
-                                    <SelectItem value="offcanvas">Off-canvas</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>

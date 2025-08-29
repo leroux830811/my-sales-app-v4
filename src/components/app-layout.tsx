@@ -5,7 +5,6 @@ import * as React from "react";
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, LayoutGrid } from "lucide-react";
-import { Toaster } from "@/components/ui/toaster";
 import { Button } from "./ui/button";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -27,7 +26,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </header>
       <main>
         {children}
-        <Toaster />
       </main>
     </div>
   );

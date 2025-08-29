@@ -9,10 +9,6 @@ type ThemeContextType = {
   setTheme: (theme: string) => void;
   logo: string | null;
   setLogo: (logo: string | null) => void;
-  sidebarLayout: SidebarProps['variant'];
-  setSidebarLayout: (layout: SidebarProps['variant']) => void;
-  sidebarBehavior: SidebarProps['collapsible'];
-  setSidebarBehavior: (behavior: SidebarProps['collapsible']) => void;
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -20,20 +16,14 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState('theme-default');
   const [logo, setLogoState] = useState<string | null>(null);
-  const [sidebarLayout, setSidebarLayoutState] = useState<SidebarProps['variant']>('sidebar');
-  const [sidebarBehavior, setSidebarBehaviorState] = useState<SidebarProps['collapsible']>('icon');
 
   useEffect(() => {
     const storedTheme = localStorage.getItem('app-theme') || 'theme-default';
     const storedLogo = localStorage.getItem('app-logo');
-    const storedLayout = localStorage.getItem('sidebar-layout') as SidebarProps['variant'] || 'sidebar';
-    const storedBehavior = localStorage.getItem('sidebar-behavior') as SidebarProps['collapsible'] || 'icon';
     setThemeState(storedTheme);
     if (storedLogo) {
       setLogoState(storedLogo);
     }
-    setSidebarLayoutState(storedLayout);
-    setSidebarBehaviorState(storedBehavior);
   }, []);
   
   useEffect(() => {
@@ -54,22 +44,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setLogoState(newLogo);
   };
 
-  const setSidebarLayout = (newLayout: SidebarProps['variant']) => {
-    localStorage.setItem('sidebar-layout', newLayout || 'sidebar');
-    setSidebarLayoutState(newLayout);
-  };
-
-  const setSidebarBehavior = (newBehavior: SidebarProps['collapsible']) => {
-      localStorage.setItem('sidebar-behavior', newBehavior || 'icon');
-      setSidebarBehaviorState(newBehavior);
-  };
-
   return (
     <ThemeContext.Provider value={{ 
         theme, setTheme, 
         logo, setLogo, 
-        sidebarLayout, setSidebarLayout,
-        sidebarBehavior, setSidebarBehavior
     }}>
       {children}
     </ThemeContext.Provider>

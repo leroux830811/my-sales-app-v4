@@ -12,6 +12,7 @@ import { ReminderProvider } from '@/context/reminder-context';
 import { RouteProvider } from '@/context/route-context';
 import { StockReturnProvider } from '@/context/stock-return-context';
 import { EventProvider } from './event-context';
+import { Toaster } from '@/components/ui/toaster';
 
 export function AppProvider({ children }: { children: ReactNode }) {
     return (
@@ -26,6 +27,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
                                         <StockReturnProvider>
                                             <EventProvider>
                                                 {children}
+                                                <Toaster />
                                             </EventProvider>
                                         </StockReturnProvider>
                                     </RouteProvider>
