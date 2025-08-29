@@ -90,10 +90,9 @@ const menuItems = [
   },
   {
     id: "maps",
-    href: "https://www.google.com/maps",
-    label: "Google Maps",
+    href: "/",
+    label: "Customer Map",
     icon: MapPin,
-    external: true,
   },
 ];
 
@@ -123,7 +122,7 @@ export default function MenuPage() {
                 )
             }
             return (
-                <Link href={item.href} key={item.href} target={item.external ? "_blank" : "_self"}>
+                <Link href={item.href} key={item.href} >
                     <Card className="text-center hover:bg-muted/80 hover:shadow-lg transition-all h-full flex flex-col justify-center items-center">
                     <CardHeader className="p-4 pb-2">
                         <item.icon className="h-12 w-12 mx-auto text-primary" strokeWidth={1.5}/>

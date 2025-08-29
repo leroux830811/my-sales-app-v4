@@ -86,10 +86,9 @@ const menuItems = [
     icon: Camera,
   },
   {
-    href: "https://www.google.com/maps",
-    label: "Google Maps",
+    href: "/",
+    label: "Customer Map",
     icon: MapPin,
-    external: true,
   },
 ];
 
@@ -126,10 +125,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             {menuItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
-                <Link href={item.href} target={item.external ? "_blank" : "_self"} rel={item.external ? "noopener noreferrer" : ""}>
+              <SidebarMenuItem key={item.href + item.label}>
+                <Link href={item.href}>
                   <SidebarMenuButton
-                    isActive={pathname === item.href && !item.external}
+                    isActive={pathname === item.href}
                     tooltip={item.label}
                   >
                     <item.icon />
