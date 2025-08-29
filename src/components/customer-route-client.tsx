@@ -21,7 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
-import { MapPin, StickyNote, Package, PlusCircle, Check, ChevronsUpDown, ShoppingCart, MinusCircle, Search, Camera, Navigation, UserPlus, X, Zap, Undo2, Calculator } from "lucide-react";
+import { MapPin, StickyNote, Package, PlusCircle, Check, ChevronsUpDown, ShoppingCart, MinusCircle, Search, Camera, Navigation, UserPlus, X, Zap, Undo2, Calculator,Route as RouteIcon } from "lucide-react";
 import type { Customer, Interaction, Product } from "@/lib/data";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Separator } from "./ui/separator";
@@ -386,6 +386,28 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
       }
     );
   };
+  
+  const handleOptimizeRoute = () => {
+    const routeCustomersWithAddress = todaysRoute
+        .map(rc => customers.find(c => c.id === rc.id))
+        .filter((c): c is Customer => !!c && !!c.address);
+
+    if (routeCustomersWithAddress.length < 2) {
+        toast({ title: "Not enough customers", description: "Need at least two customers with addresses to optimize a route.", variant: "destructive"});
+        return;
+    }
+
+    const origin = routeCustomersWithAddress[0].address;
+    const destination = routeCustomersWithAddress[routeCustomersWithAddress.length - 1].address;
+    const waypoints = routeCustomersWithAddress.slice(1, -1).map(c => encodeURIComponent(c.address)).join('|');
+
+    let mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
+    if(waypoints) {
+      mapsUrl += `&waypoints=${waypoints}`;
+    }
+    
+    window.open(mapsUrl, '_blank');
+  };
 
 
   if (!customers || !products) {
@@ -447,54 +469,75 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
       <div className="flex items-center justify-between space-y-2 mb-4">
         <div className="flex items-center gap-4">
             <h2 className="text-3xl font-bold tracking-tight">Start Call</h2>
-            {isClient && todaysRoute.length > 0 && (
-                 <TooltipProvider>
-                    <div className="flex items-center -space-x-2">
-                        {todaysRoute.map(routeCustomer => {
-                             const customer = customers.find(c => c.id === routeCustomer.id);
-                             if (!customer) return null;
-                             return (
-                             <Tooltip key={customer.id}>
-                                <TooltipTrigger asChild>
-                                    <Button
-                                        variant="ghost"
-                                        className={cn("p-0 h-10 w-10 rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", selectedCustomerId === customer.id && 'ring-2 ring-primary ring-offset-2')}
-                                        onClick={() => handleCustomerChange(customer.id)}
-                                        disabled={routeCustomer.completed}
-                                    >
-                                     <Avatar className={cn("border-2 border-background", routeCustomer.completed && "ring-2 ring-green-500")}>
-                                        <AvatarImage src={`https://placehold.co/40x40.png?text=${customer.name.charAt(0)}`} alt={customer.name} />
-                                        <AvatarFallback>{customer.name.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>{customer.name}</p>
-                                </TooltipContent>
-                             </Tooltip>
-                            )
-                        })}
-                    </div>
-                </TooltipProvider>
-            )}
         </div>
       </div>
        <Card className="mb-6">
         <CardHeader>
-           {mode === 'route' ? (
-                <>
-                <CardTitle>Today's Route ({isClient ? uncompletedRouteCustomers.length : '...'})</CardTitle>
-                <CardDescription>This list is pre-populated from your monthly plan. Select a customer to begin.</CardDescription>
-                </>
-           ) : (
-                <>
-                <CardTitle>Log Ad-Hoc Call</CardTitle>
-                <CardDescription>Select any customer from your full list to log a call or place an order.</CardDescription>
-                </>
-           )}
+           <div className="flex justify-between items-center">
+                <div>
+                    {mode === 'route' ? (
+                        <>
+                            <CardTitle>Today's Route ({isClient ? uncompletedRouteCustomers.length : '...'} remaining)</CardTitle>
+                            <CardDescription>Select a customer to begin your call.</CardDescription>
+                        </>
+                    ) : (
+                        <>
+                            <CardTitle>Log Ad-Hoc Call</CardTitle>
+                            <CardDescription>Select any customer from your full list.</CardDescription>
+                        </>
+                    )}
+                </div>
+                <div className="flex gap-2">
+                    {mode === 'route' && todaysRoute.length > 1 && (
+                         <Button variant="outline" onClick={handleOptimizeRoute}>
+                            <RouteIcon className="mr-2 h-4 w-4"/> Optimize Route
+                         </Button>
+                    )}
+                     {mode === 'route' ? (
+                        <Button variant="secondary" onClick={() => setMode('all')}>Log Ad-hoc Call</Button>
+                     ) : (
+                         <Button variant="secondary" onClick={() => setMode('route')}>Back to Route</Button>
+                     )}
+                 </div>
+           </div>
         </CardHeader>
         <CardContent>
-            <div className="flex gap-2 items-center">
+            {mode === 'route' ? (
+                isClient && todaysRoute.length > 0 ? (
+                    <div className="flex flex-wrap gap-4">
+                        {todaysRoute.map(routeCustomer => {
+                             const customer = customers.find(c => c.id === routeCustomer.id);
+                             if (!customer) return null;
+                             return (
+                                <TooltipProvider key={customer.id}>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <div 
+                                            className={cn("text-center space-y-2 cursor-pointer", routeCustomer.completed ? 'opacity-50 pointer-events-none' : '')}
+                                            onClick={() => !routeCustomer.completed && handleCustomerChange(customer.id)}
+                                        >
+                                            <Avatar className={cn("h-20 w-20 mx-auto border-4", selectedCustomerId === customer.id ? "border-primary" : "border-transparent", routeCustomer.completed ? 'ring-2 ring-green-500' : '')}>
+                                                <AvatarImage src={`https://placehold.co/80x80.png?text=${customer.name.charAt(0)}`} alt={customer.name} />
+                                                <AvatarFallback>{customer.name.charAt(0)}</AvatarFallback>
+                                            </Avatar>
+                                            <p className="text-sm font-medium">{customer.name}</p>
+                                        </div>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>{routeCustomer.completed ? "Completed" : "Pending"}</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                                </TooltipProvider>
+                             )
+                        })}
+                    </div>
+                ) : (
+                     <p className="text-muted-foreground text-sm">
+                        {isClient ? (uncompletedRouteCustomers.length === 0 && todaysRoute.length > 0 ? "Congratulations! You've completed all calls for today." : "No customers planned for today.") : "Loading route..."}
+                    </p>
+                )
+            ) : (
+                // Ad-hoc mode dropdown
                  <Popover open={open} onOpenChange={setOpen}>
                     <PopoverTrigger asChild>
                     <Button
@@ -502,11 +545,10 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                         role="combobox"
                         aria-expanded={open}
                         className="w-full justify-between md:w-1/2"
-                        disabled={mode === 'route' && uncompletedRouteCustomers.length === 0 && isClient}
                     >
                         {selectedCustomerId
                         ? customers.find((customer) => customer.id === selectedCustomerId)?.name
-                        : mode === 'route' ? (isClient && uncompletedRouteCustomers.length > 0 ? "Select from today's route..." : "All customers for today completed!") : "Select a customer..."}
+                        : "Select any customer..."}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                     </PopoverTrigger>
@@ -516,7 +558,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                         <CommandList>
                         <CommandEmpty>No customer found.</CommandEmpty>
                         <CommandGroup>
-                            {customerList.map((customer) => (
+                            {customers.map((customer) => (
                             <CommandItem
                                 key={customer.id}
                                 value={customer.name}
@@ -536,13 +578,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                     </Command>
                     </PopoverContent>
                 </Popover>
-                 {mode === 'route' && (
-                    <Button variant="secondary" onClick={() => setMode('all')}>Log Ad-hoc Call</Button>
-                 )}
-                 {mode === 'all' && (
-                     <Button variant="secondary" onClick={() => setMode('route')}>Back to Route</Button>
-                 )}
-            </div>
+            )}
         </CardContent>
       </Card>
       
@@ -734,14 +770,10 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
             </div>
         </div>
       )}
-       {!selectedCustomer && (
+       {!selectedCustomer && mode !== 'route' && (
             <Card className="flex items-center justify-center h-96">
                 <div className="text-center text-muted-foreground">
-                     {isClient && mode === 'route' && todaysRoute.length > 0 && uncompletedRouteCustomers.length > 0 ? <p>Select a customer from your route to begin.</p> : null}
-                     {isClient && mode === 'route' && todaysRoute.length === 0 ? <p>You have no customers planned for today.</p> : null}
-                     {isClient && mode === 'route' && todaysRoute.length > 0 && uncompletedRouteCustomers.length === 0 ? <p>Congratulations! You've completed all calls for today.</p> : null}
-                     {isClient && mode === 'all' && <p>Select a customer to begin.</p>}
-                     {!isClient && <p>Loading route...</p>}
+                    <p>Select a customer to begin.</p>
                 </div>
             </Card>
         )}
