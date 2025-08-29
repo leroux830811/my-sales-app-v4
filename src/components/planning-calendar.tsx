@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar } from "@/components/ui/calendar";
 import { useRoute } from '@/context/route-context';
 import { Card, CardContent } from './ui/card';
@@ -13,16 +13,17 @@ import { PlusCircle, X, Search } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { Input } from './ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from './ui/skeleton';
 
 export function PlanningCalendar() {
     const { plannedRoutes, addCustomerToDate, removeCustomerFromDate, getRouteForDate } = useRoute();
     const { customers } = useCustomers();
-    const [date, setDate] = React.useState<Date | undefined>(new Date());
-    const [searchTerm, setSearchTerm] = React.useState("");
-    const [selectedTown, setSelectedTown] = React.useState<string | "all">("all");
-    const [isClient, setIsClient] = React.useState(false);
+    const [date, setDate] = useState<Date | undefined>(new Date());
+    const [searchTerm, setSearchTerm] = useState("");
+    const [selectedTown, setSelectedTown] = useState<string | "all">("all");
+    const [isClient, setIsClient] = useState(false);
 
-    React.useEffect(() => {
+    useEffect(() => {
         setIsClient(true);
     }, []);
 
@@ -41,6 +42,31 @@ export function PlanningCalendar() {
             (selectedTown === 'all' || c.town === selectedTown)
         );
     
+    if (!isClient) {
+        return (
+            <Card className="h-full">
+                <CardContent className="p-4">
+                    <div className="flex gap-6">
+                        <Skeleton className="h-[300px] w-[350px]" />
+                        <div className="flex-1 space-y-4">
+                            <Skeleton className="h-8 w-1/2" />
+                            <div className="grid grid-cols-2 gap-6">
+                                <div className="space-y-2">
+                                    <Skeleton className="h-6 w-1/3" />
+                                    <Skeleton className="h-16 w-full" />
+                                </div>
+                                <div className="space-y-2">
+                                    <Skeleton className="h-6 w-1/3" />
+                                    <Skeleton className="h-16 w-full" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+        )
+    }
+
     return (
         <Card className="h-full flex flex-col">
             <CardContent className="flex-1 flex flex-col md:flex-row gap-6 p-4">
@@ -61,7 +87,7 @@ export function PlanningCalendar() {
                                 return (
                                     <div className="relative h-full w-full flex items-center justify-center">
                                         <span>{format(date, 'd')}</span>
-                                        {isClient && dayRoute && dayRoute.length > 0 && (
+                                        {dayRoute && dayRoute.length > 0 && (
                                              <div className="absolute bottom-1 w-2 h-2 rounded-full bg-primary" />
                                         )}
                                     </div>
@@ -76,10 +102,10 @@ export function PlanningCalendar() {
                     </h3>
                     <div className="grid grid-cols-2 gap-6 flex-1">
                         <div className="flex flex-col">
-                           <h4 className="font-medium mb-2">On Route ({isClient ? customersOnRoute.length : 0})</h4>
+                           <h4 className="font-medium mb-2">On Route ({customersOnRoute.length})</h4>
                             <ScrollArea className="flex-1 -mr-4">
                                 <div className='pr-4 space-y-2'>
-                                {isClient && customersOnRoute.length > 0 ? (
+                                {customersOnRoute.length > 0 ? (
                                     customersOnRoute.map(customer => (
                                     <div key={customer.id} className="p-2 rounded-md bg-muted flex items-center justify-between">
                                         <p className="font-medium text-sm">{customer.name}</p>
@@ -90,7 +116,7 @@ export function PlanningCalendar() {
                                 ))
                                 ) : (
                                     <p className="text-muted-foreground text-sm text-center pt-8">
-                                        {isClient ? "No customers planned for this day." : "Loading..."}
+                                        No customers planned for this day.
                                     </p>
                                 )}
                                 </div>
@@ -122,7 +148,7 @@ export function PlanningCalendar() {
                             </div>
                             <ScrollArea className="flex-1 -mr-4">
                                 <div className='pr-4 space-y-2'>
-                                    {isClient && customersNotOnRoute.map(customer => (
+                                    {customersNotOnRoute.map(customer => (
                                         <div key={customer.id} className="p-2 rounded-md border flex items-center justify-between">
                                             <div>
                                                 <p className="font-medium text-sm">{customer.name}</p>
@@ -133,7 +159,6 @@ export function PlanningCalendar() {
                                             </Button>
                                         </div>
                                     ))}
-                                    {!isClient && <p className="text-muted-foreground text-sm text-center pt-8">Loading...</p>}
                                 </div>
                             </ScrollArea>
                         </div>
@@ -143,3 +168,5 @@ export function PlanningCalendar() {
         </Card>
     );
 }
+
+    

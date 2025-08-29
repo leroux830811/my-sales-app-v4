@@ -50,6 +50,7 @@ import {
 import { MarginCalculator } from "./margin-calculator";
 import { useJsApiLoader } from "@react-google-maps/api";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "./ui/skeleton";
 
 
 interface CustomerRouteClientProps {
@@ -467,13 +468,22 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
   };
 
 
-  if (!isClient || !customers || !products) {
+  if (!isClient) {
     return (
-        <Card className="flex items-center justify-center h-96">
-            <div className="text-center text-muted-foreground">
-                <p>Loading data...</p>
+        <div>
+            <div className="flex items-center justify-between space-y-2 mb-4">
+                <h2 className="text-3xl font-bold tracking-tight">Start Call</h2>
             </div>
-        </Card>
+            <Card className="mb-6">
+                <CardHeader>
+                    <Skeleton className="h-8 w-1/2" />
+                    <Skeleton className="h-4 w-1/3" />
+                </CardHeader>
+                <CardContent>
+                    <Skeleton className="h-24 w-full" />
+                </CardContent>
+            </Card>
+        </div>
     )
   }
 
@@ -935,3 +945,5 @@ function CustomerRouteClientWrapper() {
 }
 
 export default CustomerRouteClientWrapper;
+
+    
