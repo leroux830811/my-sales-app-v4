@@ -66,6 +66,7 @@ export default function PhotosPage() {
                                         src={photo.imageDataUri} 
                                         alt={photo.description || `Photo taken on ${photo.createdAt}`}
                                         fill
+                                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                         className="rounded-t-md object-cover"
                                     />
                                 </div>
@@ -109,5 +110,3 @@ export default function PhotosPage() {
         </div>
     );
 }
-
-    
