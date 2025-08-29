@@ -13,7 +13,7 @@ import { format, subDays, startOfDay, isFuture, parseISO } from "date-fns";
 import { useProducts } from "@/context/product-context";
 import { useCustomers } from "@/context/customer-context";
 import { Skeleton } from '@/components/ui/skeleton';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { useEvents } from '@/context/event-context';
 
@@ -85,82 +85,90 @@ export default function DashboardPage() {
         <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Today's Route</CardTitle>
-            <Map className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isClient ? (
-                <>
-                    <div className="text-2xl font-bold">{completedStops} / {todaysRoute.length}</div>
-                    <p className="text-xs text-muted-foreground">stops completed today</p>
-                </>
-            ) : (
-                <>
-                    <Skeleton className="h-8 w-20 mb-1" />
-                    <Skeleton className="h-4 w-32" />
-                </>
-            )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
-            <CalendarCheck2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-             {isClient ? (
-                <>
-                    <div className="text-2xl font-bold">{upcomingEvents.length}</div>
-                    <p className="text-xs text-muted-foreground">events coming up</p>
-                </>
-             ) : (
-                <>
-                    <Skeleton className="h-8 w-8 mb-1" />
-                    <Skeleton className="h-4 w-24" />
-                </>
-             )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Upcoming Reminders</CardTitle>
-            <Bell className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-             {isClient ? (
-                <>
-                    <div className="text-2xl font-bold">{upcomingReminders.length}</div>
-                    <p className="text-xs text-muted-foreground">pending reminders</p>
-                </>
-             ) : (
-                <>
-                    <Skeleton className="h-8 w-8 mb-1" />
-                    <Skeleton className="h-4 w-24" />
-                </>
-             )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Customers</CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-             {isClient ? (
-                <>
-                    <div className="text-2xl font-bold">{customers.length}</div>
-                    <p className="text-xs text-muted-foreground">customers in your list</p>
-                </>
-            ) : (
-                <>
-                    <Skeleton className="h-8 w-8 mb-1" />
-                    <Skeleton className="h-4 w-28" />
-                </>
-            )}
-          </CardContent>
-        </Card>
+        <Link href="/route">
+            <Card className="hover:bg-muted/50 transition-colors">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Today's Route</CardTitle>
+                <Map className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                {isClient ? (
+                    <>
+                        <div className="text-2xl font-bold">{completedStops} / {todaysRoute.length}</div>
+                        <p className="text-xs text-muted-foreground">stops completed today</p>
+                    </>
+                ) : (
+                    <>
+                        <Skeleton className="h-8 w-20 mb-1" />
+                        <Skeleton className="h-4 w-32" />
+                    </>
+                )}
+            </CardContent>
+            </Card>
+        </Link>
+        <Link href="/events">
+            <Card className="hover:bg-muted/50 transition-colors">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
+                <CalendarCheck2 className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                {isClient ? (
+                    <>
+                        <div className="text-2xl font-bold">{upcomingEvents.length}</div>
+                        <p className="text-xs text-muted-foreground">events coming up</p>
+                    </>
+                ) : (
+                    <>
+                        <Skeleton className="h-8 w-8 mb-1" />
+                        <Skeleton className="h-4 w-24" />
+                    </>
+                )}
+            </CardContent>
+            </Card>
+        </Link>
+        <Link href="/reminders">
+            <Card className="hover:bg-muted/50 transition-colors">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Upcoming Reminders</CardTitle>
+                <Bell className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                {isClient ? (
+                    <>
+                        <div className="text-2xl font-bold">{upcomingReminders.length}</div>
+                        <p className="text-xs text-muted-foreground">pending reminders</p>
+                    </>
+                ) : (
+                    <>
+                        <Skeleton className="h-8 w-8 mb-1" />
+                        <Skeleton className="h-4 w-24" />
+                    </>
+                )}
+            </CardContent>
+            </Card>
+        </Link>
+        <Link href="/customers">
+            <Card className="hover:bg-muted/50 transition-colors">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Customers</CardTitle>
+                <UserCheck className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                {isClient ? (
+                    <>
+                        <div className="text-2xl font-bold">{customers.length}</div>
+                        <p className="text-xs text-muted-foreground">customers in your list</p>
+                    </>
+                ) : (
+                    <>
+                        <Skeleton className="h-8 w-8 mb-1" />
+                        <Skeleton className="h-4 w-28" />
+                    </>
+                )}
+            </CardContent>
+            </Card>
+        </Link>
       </div>
        <Card>
           <CardHeader>
