@@ -344,13 +344,30 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
       toast({ title: "Geolocation not supported", description: "Your browser does not support geolocation.", variant: "destructive" });
       return;
     }
-
+  
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
-        const newAddress = `Pinned Location: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-        updateCustomerAddress(selectedCustomerId, newAddress);
-        toast({ title: "Location Pinned!", description: `Address updated to: ${newAddress}` });
+        const latLng = new window.google.maps.LatLng(latitude, longitude);
+        const geocoder = new window.google.maps.Geocoder();
+  
+        geocoder.geocode({ location: latLng }, (results, status) => {
+          if (status === "OK") {
+            if (results && results[0]) {
+              const address = results[0].formatted_address;
+              updateCustomerAddress(selectedCustomerId, address);
+              toast({ title: "Location Pinned!", description: `Address updated to: ${address}` });
+            } else {
+              // Fallback to coordinates if no address is found
+              const newAddress = `Pinned Location: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+              updateCustomerAddress(selectedCustomerId, newAddress);
+              toast({ title: "Location Pinned!", description: `Could not find address. Saved coordinates instead.` });
+            }
+          } else {
+            console.error("Geocoder failed due to: " + status);
+            toast({ title: "Geocoding Failed", description: "Could not retrieve address. Please try again.", variant: "destructive" });
+          }
+        });
       },
       (error) => {
         console.error("Geolocation error:", error);
@@ -435,7 +452,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                                         disabled={routeCustomer.completed}
                                     >
                                      <Avatar className={cn("border-2 border-background", routeCustomer.completed && "ring-2 ring-green-500")}>
-                                        <AvatarImage src={`https://placehold.co/40x40.png?text=${customer.name.charAt(0)}`} />
+                                        <AvatarImage src={`https://placehold.co/40x40.png?text=${customer.name.charAt(0)}`} alt={customer.name} />
                                         <AvatarFallback>{customer.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     </Button>
@@ -524,7 +541,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                 <Card>
                     <CardHeader className="flex flex-row items-center gap-4">
                         <Avatar className="h-16 w-16">
-                            <AvatarImage src={`https://placehold.co/64x64.png?text=${selectedCustomer.name.charAt(0)}`} />
+                            <AvatarImage src={`https://placehold.co/64x64.png?text=${selectedCustomer.name.charAt(0)}`} alt={selectedCustomer.name} />
                             <AvatarFallback>{selectedCustomer.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div>
