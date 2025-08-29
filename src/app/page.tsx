@@ -18,6 +18,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 import { useEvents } from '@/context/event-context';
 import GoogleMapEmbed from '@/components/google-map-embed';
 import type { Customer } from '@/lib/data';
+import { AIAssistant } from '@/components/ai-assistant';
 
 
 type Location = {
@@ -255,23 +256,7 @@ export default function DashboardPage() {
                 </CardContent>
             </Card>
           </Link>
-          <Link href="/map" target="_blank">
-            <Card className="cursor-pointer hover:bg-muted/50 transition-colors h-full">
-                <CardHeader>
-                <CardTitle>Customer Map</CardTitle>
-                <CardDescription>A view of your customers with pinned locations.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="h-[200px] w-full bg-muted rounded-md pointer-events-none">
-                        {isClient ? (
-                            <GoogleMapEmbed locations={pinnedCustomerLocations} />
-                        ) : (
-                            <Skeleton className="h-[200px] w-full" />
-                        )}
-                    </div>
-                </CardContent>
-            </Card>
-          </Link>
+           <AIAssistant />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
@@ -400,8 +385,24 @@ export default function DashboardPage() {
             </CardContent>
             </Card>
         </Link>
+        <Link href="/map" target="_blank" className="xl:col-span-3">
+            <Card className="cursor-pointer hover:bg-muted/50 transition-colors h-full">
+                <CardHeader>
+                <CardTitle>Customer Map</CardTitle>
+                <CardDescription>A view of your customers with pinned locations.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="h-[200px] w-full bg-muted rounded-md pointer-events-none">
+                        {isClient ? (
+                            <GoogleMapEmbed locations={pinnedCustomerLocations} />
+                        ) : (
+                            <Skeleton className="h-[200px] w-full" />
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
+        </Link>
       </div>
     </div>
   );
 }
-
