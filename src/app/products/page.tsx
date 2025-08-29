@@ -231,7 +231,7 @@ export default function ProductsPage() {
                             <div className="relative h-48 w-full mb-4 cursor-pointer" onClick={() => handleImageClick(product.id)}>
                                 <Image 
                                     src={product.image.startsWith('data:') ? product.image : "https://placehold.co/600x400.png"}
-                                    alt={product.name} 
+                                    alt={product.name || 'Product Image'} 
                                     fill
                                     className="rounded-md object-cover"
                                     data-ai-hint={product.image.split('"')[1]?.split('="')[1] || "deli meat"}
