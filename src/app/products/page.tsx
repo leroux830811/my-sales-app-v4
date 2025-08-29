@@ -118,8 +118,8 @@ export default function ProductsPage() {
         setManualPhoneNumber("");
     }
 
-    const filteredProducts = products.filter(product => 
-        product.name.toLowerCase().includes(productSearch.toLowerCase())
+    const filteredProducts = products.filter(product =>
+        (product.name || '').toLowerCase().includes(productSearch.toLowerCase())
     );
 
     return (
@@ -262,5 +262,3 @@ export default function ProductsPage() {
         </div>
     );
 }
-
-    
