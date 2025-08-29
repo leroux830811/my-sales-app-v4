@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { AppLayout } from '@/components/app-layout';
@@ -7,7 +8,7 @@ import { AppProvider } from '@/context/app-provider';
 export const metadata: Metadata = {
   title: 'BB Sales Pro',
   description: 'CRM for sales representatives',
-  manifest: '/public/manifest.json',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({
