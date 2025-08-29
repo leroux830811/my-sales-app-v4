@@ -4,15 +4,18 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Bell, ListOrdered, Map, UserCheck } from "lucide-react";
+import { Bell, ListOrdered, Map, UserCheck, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useOrders } from "@/context/order-context";
 import { useReminders } from "@/context/reminder-context";
 import { useRoute } from "@/context/route-context";
-import { format } from "date-fns";
+import { format, subDays, startOfDay } from "date-fns";
 import { useProducts } from "@/context/product-context";
 import { useCustomers } from "@/context/customer-context";
 import { Skeleton } from '@/components/ui/skeleton';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+
 
 export default function DashboardPage() {
   const { orders } = useOrders();
@@ -42,6 +45,32 @@ export default function DashboardPage() {
     });
     return total;
   };
+  
+  const chartData = React.useMemo(() => {
+    const data: { date: string, total: number }[] = [];
+    for (let i = 6; i >= 0; i--) {
+        const date = subDays(new Date(), i);
+        data.push({
+            date: format(date, "EEE"),
+            total: 0,
+        });
+    }
+
+    orders.forEach(order => {
+        const orderDate = startOfDay(new Date(order.date));
+        const sevenDaysAgo = startOfDay(subDays(new Date(), 6));
+
+        if (orderDate >= sevenDaysAgo) {
+            const dayStr = format(orderDate, "EEE");
+            const dayData = data.find(d => d.date === dayStr);
+            if (dayData) {
+                dayData.total += getOrderTotal(order.items);
+            }
+        }
+    });
+    return data;
+  }, [orders, products]);
+
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -107,6 +136,48 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+       <Card>
+          <CardHeader>
+            <CardTitle>Last 7 Days Sales</CardTitle>
+            <CardDescription>A summary of your sales performance over the past week.</CardDescription>
+          </CardHeader>
+          <CardContent>
+             {isClient ? (
+                <ChartContainer config={{
+                    sales: {
+                      label: "Sales",
+                      color: "hsl(var(--chart-1))",
+                    },
+                }} className="h-[250px] w-full">
+                     <BarChart data={chartData} accessibilityLayer>
+                        <CartesianGrid vertical={false} />
+                        <XAxis
+                            dataKey="date"
+                            tickLine={false}
+                            tickMargin={10}
+                            axisLine={false}
+                        />
+                         <YAxis
+                            tickLine={false}
+                            axisLine={false}
+                            tickMargin={10}
+                            tickFormatter={(value) => `R${value / 1000}k`}
+                        />
+                        <ChartTooltip 
+                            cursor={false} 
+                            content={<ChartTooltipContent 
+                                formatter={(value) => `R${value.toFixed(2)}`} 
+                                indicator="dot" 
+                            />} 
+                        />
+                        <Bar dataKey="total" fill="var(--color-sales)" radius={4} />
+                    </BarChart>
+                </ChartContainer>
+             ) : (
+                <Skeleton className="h-[250px] w-full" />
+             )}
+          </CardContent>
+        </Card>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="lg:col-span-4">
           <CardHeader>
@@ -188,3 +259,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
