@@ -29,9 +29,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <AppProvider>
-            <AppLayout>
-                {children}
-            </AppLayout>
+            {children}
             <Toaster />
         </AppProvider>
       </body>
