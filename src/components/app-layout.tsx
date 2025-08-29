@@ -131,7 +131,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         onChange={handleLogoChange}
       />
       <Sidebar variant={sidebarLayout} collapsible={sidebarBehavior}>
-        <SidebarHeader>
+        <SidebarHeader className="group-data-[collapsible=icon]:justify-center">
           <div className="flex items-center gap-2 p-2">
             <Button variant="ghost" size="icon" className="h-12 w-12" onClick={handleLogoClick}>
                 {logo ? (
@@ -140,7 +140,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     <KameeldoringTreeIcon className="h-8 w-8 text-primary" />
                 )}
             </Button>
-            <span className="text-xl font-semibold tracking-tight">BB Sales Pro</span>
+            <span className="text-xl font-semibold tracking-tight group-data-[collapsible=icon]:hidden">BB Sales Pro</span>
           </div>
         </SidebarHeader>
         <SidebarContent>
