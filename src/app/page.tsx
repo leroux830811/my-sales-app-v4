@@ -13,7 +13,7 @@ import { format, subDays, startOfDay } from "date-fns";
 import { useProducts } from "@/context/product-context";
 import { useCustomers } from "@/context/customer-context";
 import { Skeleton } from '@/components/ui/skeleton';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 
 
@@ -259,5 +259,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
