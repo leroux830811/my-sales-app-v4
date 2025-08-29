@@ -49,6 +49,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { MarginCalculator } from "./margin-calculator";
+import { useJsApiLoader } from "@react-google-maps/api";
 
 
 interface CustomerRouteClientProps {
@@ -68,6 +69,12 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
   const { getTodaysRoute, markCustomerAsCompleted } = useRoute();
   const { addStockReturn } = useStockReturns();
   const { toast } = useToast();
+
+  const { isLoaded: isGoogleMapsLoaded } = useJsApiLoader({
+    id: 'google-map-script-route',
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
+    libraries: ["geocoding"],
+  });
 
   const [mode, setMode] = useState(initialMode);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
@@ -344,6 +351,10 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
       toast({ title: "Geolocation not supported", description: "Your browser does not support geolocation.", variant: "destructive" });
       return;
     }
+    if (!isGoogleMapsLoaded) {
+      toast({ title: "Map not ready", description: "Please wait a moment for the map to load and try again.", variant: "destructive" });
+      return;
+    }
   
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -565,7 +576,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                         
                         <Button className="w-full" onClick={() => { setIsCameraOpen(true); setCameraPurpose('storefront'); }}><Camera className="mr-2 h-4 w-4"/> Take Storefront Photo</Button>
                         
-                        <Button className="w-full" variant="outline" onClick={handlePinLocation}><MapPin className="mr-2 h-4 w-4"/> Pin Location</Button>
+                        <Button className="w-full" variant="outline" onClick={handlePinLocation} disabled={!isGoogleMapsLoaded}><MapPin className="mr-2 h-4 w-4"/> Pin Location</Button>
                     </CardContent>
                 </Card>
             </div>
