@@ -762,7 +762,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                                                                         checked={productChecklist.get(product.id) || false}
                                                                         onCheckedChange={(checked) => handleProductChecklistChange(product.id, !!checked)}
                                                                     />
-                                                                    <Label htmlFor={`product-${product.id}`} className="font-normal cursor-pointer">{product.name} ({product.size})</Label>
+                                                                    <Label htmlFor={`product-${product.id}`} className="font-normal cursor-pointer">{product.name}</Label>
                                                                 </div>
                                                             ))}
                                                             {filteredChecklistProducts.length === 0 && <p className="text-muted-foreground text-sm text-center py-4">No products found.</p>}
@@ -946,5 +946,3 @@ function CustomerRouteClientWrapper() {
 }
 
 export default CustomerRouteClientWrapper;
-
-    
