@@ -104,9 +104,10 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
   const todaysRoute = useMemo(() => getTodaysRoute(), [getTodaysRoute]);
   
   const uncompletedRouteCustomers = useMemo(() => {
+    if (!isClient) return [];
     const uncompletedCustomerIds = todaysRoute.filter(rc => !rc.completed).map(rc => rc.id);
     return customers.filter(c => uncompletedCustomerIds.includes(c.id));
-  }, [customers, todaysRoute]);
+  }, [customers, todaysRoute, isClient]);
 
   const customerInteractions = interactions
     .filter(i => i.customerId === selectedCustomerId)
