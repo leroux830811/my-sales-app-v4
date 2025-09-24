@@ -19,6 +19,7 @@ import { useEvents } from '@/context/event-context';
 import GoogleMapEmbed from '@/components/google-map-embed';
 import type { Customer } from '@/lib/data';
 import { AIAssistant } from '@/components/ai-assistant';
+import { useInteractions } from '@/context/interaction-context';
 
 
 type Location = {
@@ -48,6 +49,7 @@ export default function DashboardPage() {
   const { products } = useProducts();
   const { customers } = useCustomers();
   const { events } = useEvents();
+  const { interactions } = useInteractions();
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -77,6 +79,7 @@ export default function DashboardPage() {
   };
   
   const chartData = React.useMemo(() => {
+    if (!isClient) return [];
     const data: { date: string, total: number }[] = [];
     for (let i = 6; i >= 0; i--) {
         const date = subDays(new Date(), i);
@@ -99,11 +102,12 @@ export default function DashboardPage() {
         }
     });
     return data;
-  }, [orders, products]);
+  }, [orders, products, isClient]);
   
   const pinnedCustomerLocations = React.useMemo(() => {
+     if (!isClient) return [];
     return customers.map(parseLocation).filter((l): l is Location => l !== null);
-  }, [customers]);
+  }, [customers, isClient]);
 
 
   return (
@@ -164,7 +168,7 @@ export default function DashboardPage() {
                 {isClient ? (
                     <>
                         <div className="text-2xl font-bold">{upcomingReminders.length}</div>
-                        <p className="text-xs text-muted-foreground">pending reminders</p>
+                        <p className="text-xs text-muted-foreground">pending reminders</p>                    
                     </>
                 ) : (
                     <>
@@ -256,7 +260,12 @@ export default function DashboardPage() {
                 </CardContent>
             </Card>
           </Link>
-           <AIAssistant />
+           <AIAssistant 
+                customers={customers} 
+                orders={orders}
+                interactions={interactions}
+                products={products}
+           />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
@@ -406,5 +415,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
