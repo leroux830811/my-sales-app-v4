@@ -319,7 +319,7 @@ export default function OrdersPage() {
                     <span>{customer?.name || 'Unknown Customer'}</span>
                     <span className="font-mono text-sm text-muted-foreground">#{order.id.slice(-6)}</span>
                   </CardTitle>
-                  <CardDescription>{format(new Date(order.date), "PPP")}</CardHeader>
+                  <CardDescription>{format(new Date(order.date), "PPP")}</CardDescription>
                 </CardHeader>
                 <CardContent>
                    <div className='flex flex-wrap gap-1 mb-3'>
