@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect, useMemo, Suspense } from "react";
@@ -737,39 +738,7 @@ function CustomerRouteClientInternal({ mode: initialMode = 'route' }: CustomerRo
                                                     </div>
                                                 </CardContent>
                                             </Card>
-                                            <Card>
-                                                <CardHeader>
-                                                    <CardTitle>Product Stock Check</CardTitle>
-                                                    <CardDescription>Check the products available on the shelf.</CardDescription>
-                                                </CardHeader>
-                                                <CardContent>
-                                                    <div className="relative mb-2">
-                                                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                                                        <Input
-                                                            type="search"
-                                                            placeholder="Search product list..."
-                                                            className="w-full pl-8 h-9"
-                                                            value={checklistProductSearch}
-                                                            onChange={(e) => setChecklistProductSearch(e.target.value)}
-                                                        />
-                                                    </div>
-                                                    <ScrollArea className="h-40 border rounded-md p-4">
-                                                        <div className="space-y-3">
-                                                            {filteredChecklistProducts.map(product => (
-                                                                    <div key={product.id} className="flex items-center space-x-2">
-                                                                    <Checkbox 
-                                                                        id={`product-${product.id}`} 
-                                                                        checked={productChecklist.get(product.id) || false}
-                                                                        onCheckedChange={(checked) => handleProductChecklistChange(product.id, !!checked)}
-                                                                    />
-                                                                    <Label htmlFor={`product-${product.id}`} className="font-normal cursor-pointer">{product.name}</Label>
-                                                                </div>
-                                                            ))}
-                                                            {filteredChecklistProducts.length === 0 && <p className="text-muted-foreground text-sm text-center py-4">No products found.</p>}
-                                                        </div>
-                                                    </ScrollArea>
-                                                </CardContent>
-                                            </Card>
+                                            
                                             <Card>
                                                 <CardHeader>
                                                     <CardTitle>Past Interactions</CardTitle>
