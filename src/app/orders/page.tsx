@@ -10,7 +10,7 @@ import { useProducts } from '@/context/product-context';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, ShoppingCart, Search, ChevronsUpDown, Check, MinusCircle, History } from 'lucide-react';
+import { PlusCircle, ShoppingCart, Search, ChevronsUpDown, Check, MinusCircle, History, Package } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -39,6 +39,8 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/lib/data';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { User } from 'lucide-react';
 
 export default function OrdersPage() {
   const { orders, addOrder } = useOrders();
@@ -130,6 +132,7 @@ export default function OrdersPage() {
   );
   
   const selectedCustomer = customers.find(c => c.id === selectedCustomerId);
+  const totalItemsInCart = Array.from(currentOrder.values()).reduce((acc, quantity) => acc + quantity, 0);
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -149,70 +152,72 @@ export default function OrdersPage() {
               Place Order
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col">
-            <DialogHeader>
+          <DialogContent className="max-w-2xl h-[90vh] flex flex-col p-0">
+            <DialogHeader className="p-6 pb-2">
               <DialogTitle>Place a New Order</DialogTitle>
               <DialogDescription>Select a customer and add products to create a new order.</DialogDescription>
             </DialogHeader>
-            <div className="grid md:grid-cols-2 gap-6 flex-1 min-h-0">
-                <div className='space-y-4 flex flex-col min-h-0'>
-                    <div>
-                        <h3 className="font-semibold">1. Select Customer</h3>
-                        <Popover open={isCustomerPopoverOpen} onOpenChange={setIsCustomerPopoverOpen}>
-                          <PopoverTrigger asChild>
-                            <Button variant="outline" role="combobox" className="w-full justify-between mt-2">
-                              {selectedCustomerId ? customers.find(c => c.id === selectedCustomerId)?.name : "Select customer..."}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                             <Command>
-                                <CommandInput placeholder="Search customer..." />
-                                <CommandList>
-                                    <CommandEmpty>No customer found.</CommandEmpty>
-                                    <CommandGroup>
-                                        {customers.map(customer => (
-                                        <CommandItem
-                                            key={customer.id}
-                                            value={customer.name}
-                                            onSelect={() => {
-                                                setSelectedCustomerId(customer.id);
-                                                setIsCustomerPopoverOpen(false);
-                                            }}
-                                        >
-                                            <Check className={cn("mr-2 h-4 w-4", selectedCustomerId === customer.id ? "opacity-100" : "opacity-0")}/>
-                                            {customer.name}
-                                        </CommandItem>
-                                        ))}
-                                    </CommandGroup>
-                                </CommandList>
-                            </Command>
-                          </PopoverContent>
-                        </Popover>
-                    </div>
 
-                    {lastOrderForCustomer && (
-                        <Card className='bg-muted/50'>
-                           <CardHeader className='pb-3'>
-                                <CardTitle className='text-base flex items-center gap-2'><History className='h-4 w-4'/> Last Order</CardTitle>
-                                <CardDescription>{format(new Date(lastOrderForCustomer.date), 'PPP')}</CardDescription>
-                           </CardHeader>
-                            <CardContent>
-                                <ul className="text-sm list-disc pl-5 text-muted-foreground mb-4">
-                                   {Array.from(lastOrderForCustomer.items.entries()).map(([productId, quantity]) => {
-                                      const product = products.find(p => p.id === productId);
-                                      return <li key={productId}>{product?.name || 'Unknown'} x{quantity}</li>
-                                   })}
-                                </ul>
-                                <Button className='w-full' variant='secondary' onClick={() => setCurrentOrder(new Map(lastOrderForCustomer.items))}>Use as Template</Button>
-                            </CardContent>
-                        </Card>
-                    )}
+            <div className='px-6'>
+                <h3 className="font-semibold text-sm mb-2">Customer</h3>
+                <Popover open={isCustomerPopoverOpen} onOpenChange={setIsCustomerPopoverOpen}>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline" role="combobox" className="w-full justify-between">
+                      {selectedCustomerId ? customers.find(c => c.id === selectedCustomerId)?.name : "Select customer..."}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                     <Command>
+                        <CommandInput placeholder="Search customer..." />
+                        <CommandList>
+                            <CommandEmpty>No customer found.</CommandEmpty>
+                            <CommandGroup>
+                                {customers.map(customer => (
+                                <CommandItem
+                                    key={customer.id}
+                                    value={customer.name}
+                                    onSelect={() => {
+                                        setSelectedCustomerId(customer.id);
+                                        setIsCustomerPopoverOpen(false);
+                                    }}
+                                >
+                                    <Check className={cn("mr-2 h-4 w-4", selectedCustomerId === customer.id ? "opacity-100" : "opacity-0")}/>
+                                    {customer.name}
+                                </CommandItem>
+                                ))}
+                            </CommandGroup>
+                        </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+            </div>
+            
+            <Tabs defaultValue="products" className="flex-1 flex flex-col min-h-0">
+                <TabsList className="grid w-full grid-cols-2 mx-auto max-w-sm">
+                    <TabsTrigger value="products">
+                        <Package className='mr-2'/> Products
+                    </TabsTrigger>
+                    <TabsTrigger value="summary">
+                        <ShoppingCart className='mr-2'/> Summary 
+                        {totalItemsInCart > 0 && <Badge className="ml-2">{totalItemsInCart}</Badge>}
+                    </TabsTrigger>
+                </TabsList>
 
-                    <Separator />
-                    <div className='flex-1 flex flex-col min-h-0'>
-                        <h3 className="font-semibold">2. Add Products</h3>
-                         <div className="relative my-2">
+                <TabsContent value="products" className="flex-1 flex flex-col min-h-0 mt-0">
+                    <div className='p-6 pt-4 flex flex-col gap-4 flex-1 min-h-0'>
+                        {lastOrderForCustomer && (
+                            <Card className='bg-muted/50'>
+                               <CardHeader className='pb-2 pt-3'>
+                                    <CardTitle className='text-sm flex items-center gap-2'><History className='h-4 w-4'/> Last Order</CardTitle>
+                                    <CardDescription className="text-xs">{format(new Date(lastOrderForCustomer.date), 'PPP')}</CardDescription>
+                               </CardHeader>
+                                <CardContent className="pb-3">
+                                    <Button className='w-full h-8' variant='secondary' onClick={() => setCurrentOrder(new Map(lastOrderForCustomer.items))}>Use as Template</Button>
+                                </CardContent>
+                            </Card>
+                        )}
+                        <div className="relative">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
                                 type="search"
@@ -222,7 +227,7 @@ export default function OrdersPage() {
                                 onChange={(e) => setProductSearch(e.target.value)}
                             />
                         </div>
-                        <ScrollArea className="flex-1 pr-2">
+                        <ScrollArea className="flex-1 pr-2 -mr-2">
                           <div className="space-y-4">
                               {filteredProducts.map(product => {
                                   const quantity = currentOrder.get(product.id) || 0;
@@ -248,40 +253,44 @@ export default function OrdersPage() {
                           </div>
                         </ScrollArea>
                     </div>
-                </div>
-                <div className='bg-muted/50 rounded-lg p-6 flex flex-col'>
-                    <h3 className="font-semibold text-lg mb-4">Current Order Summary</h3>
-                    {selectedCustomer && (
-                        <div className='mb-4'>
-                            <p className="text-sm font-medium">Customer:</p>
-                            <p className="text-muted-foreground">{selectedCustomer.name}</p>
-                        </div>
-                    )}
-                    <Separator className='mb-4' />
-                    <ScrollArea className="flex-1 pr-2">
-                      <div className="space-y-2">
-                          {Array.from(currentOrder.entries()).map(([productId, quantity]) => {
-                            const product = products.find(p => p.id === productId);
-                            if (!product) return null;
-                            return (
-                                <div key={productId} className="flex justify-between items-center text-sm">
-                                    <p>{product.name} <span className="text-muted-foreground">x{quantity}</span></p>
-                                    <p className="font-medium">R{(product.price * quantity).toFixed(2)}</p>
-                                </div>
-                            )
-                          })}
-                          {currentOrder.size === 0 && <p className="text-sm text-muted-foreground text-center pt-10">Your order is empty.</p>}
-                      </div>
-                    </ScrollArea>
-                     <Separator className='my-4' />
-                     <div className='flex justify-between items-center text-xl font-bold mt-auto'>
-                         <p>Total:</p>
-                         <p>R{getOrderTotal(currentOrder).toFixed(2)}</p>
-                     </div>
-                </div>
-            </div>
-            <DialogFooter className="pt-4">
-              <Button onClick={handleSendToWhatsApp} disabled={currentOrder.size === 0 || !selectedCustomerId}>
+                </TabsContent>
+
+                <TabsContent value="summary" className="flex-1 overflow-hidden mt-0">
+                    <div className='bg-muted/50 h-full p-6 flex flex-col'>
+                        <h3 className="font-semibold text-lg mb-4">Current Order Summary</h3>
+                        {selectedCustomer && (
+                            <div className='mb-4 p-3 rounded-md bg-background'>
+                                <p className="text-sm font-medium flex items-center gap-2"><User className="h-4 w-4"/> Customer:</p>
+                                <p className="text-muted-foreground">{selectedCustomer.name}</p>
+                            </div>
+                        )}
+                        <ScrollArea className="flex-1 pr-2 bg-background rounded-md p-3">
+                          <div className="space-y-2">
+                              {Array.from(currentOrder.entries()).map(([productId, quantity]) => {
+                                const product = products.find(p => p.id === productId);
+                                if (!product) return null;
+                                return (
+                                    <div key={productId} className="flex justify-between items-center text-sm">
+                                        <p>{product.name} <span className="text-muted-foreground">x{quantity}</span></p>
+                                        <p className="font-medium">R{(product.price * quantity).toFixed(2)}</p>
+                                    </div>
+                                )
+                              })}
+                              {currentOrder.size === 0 && <p className="text-sm text-muted-foreground text-center pt-10">Your order is empty.</p>}
+                          </div>
+                        </ScrollArea>
+                         <Separator className='my-4' />
+                         <div className='flex justify-between items-center text-xl font-bold mt-auto'>
+                             <p>Total:</p>
+                             <p>R{getOrderTotal(currentOrder).toFixed(2)}</p>
+                         </div>
+                    </div>
+                </TabsContent>
+
+            </Tabs>
+           
+            <DialogFooter className="p-6 pt-2 mt-auto">
+              <Button onClick={handleSendToWhatsApp} disabled={currentOrder.size === 0 || !selectedCustomerId} className="w-full">
                 <ShoppingCart className="mr-2 h-4 w-4" /> Send to WhatsApp & Save Order
               </Button>
             </DialogFooter>
@@ -310,7 +319,7 @@ export default function OrdersPage() {
                     <span>{customer?.name || 'Unknown Customer'}</span>
                     <span className="font-mono text-sm text-muted-foreground">#{order.id.slice(-6)}</span>
                   </CardTitle>
-                  <CardDescription>{format(new Date(order.date), "PPP")}</CardDescription>
+                  <CardDescription>{format(new Date(order.date), "PPP")}</CardHeader>
                 </CardHeader>
                 <CardContent>
                    <div className='flex flex-wrap gap-1 mb-3'>
