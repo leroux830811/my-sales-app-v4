@@ -38,6 +38,7 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/lib/data';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function OrdersPage() {
   const { orders, addOrder } = useOrders();
@@ -221,29 +222,31 @@ export default function OrdersPage() {
                                 onChange={(e) => setProductSearch(e.target.value)}
                             />
                         </div>
-                        <div className="space-y-4 overflow-y-auto pr-2 flex-1">
-                            {filteredProducts.map(product => {
-                                const quantity = currentOrder.get(product.id) || 0;
-                                return (
-                                    <div key={product.id} className="flex justify-between items-center">
-                                        <div>
-                                            <p className="font-medium">{product.name}</p>
-                                            <p className="text-sm text-muted-foreground">R{product.price.toFixed(2)} / {product.size}</p>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            {quantity > 0 && (
-                                                <>
-                                                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleUpdateItemQuantity(product.id, 'remove')}><MinusCircle /></Button>
-                                                    <span className="font-bold w-4 text-center">{quantity}</span>
-                                                </>
-                                            )}
-                                            <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => handleUpdateItemQuantity(product.id, 'add')}><PlusCircle /></Button>
-                                        </div>
-                                    </div>
-                                )
-                            })}
-                            {filteredProducts.length === 0 && <p className="text-muted-foreground text-sm text-center py-4">No products found.</p>}
-                        </div>
+                        <ScrollArea className="flex-1 pr-2">
+                          <div className="space-y-4">
+                              {filteredProducts.map(product => {
+                                  const quantity = currentOrder.get(product.id) || 0;
+                                  return (
+                                      <div key={product.id} className="flex justify-between items-center">
+                                          <div>
+                                              <p className="font-medium">{product.name}</p>
+                                              <p className="text-sm text-muted-foreground">R{product.price.toFixed(2)} / {product.size}</p>
+                                          </div>
+                                          <div className="flex items-center gap-2">
+                                              {quantity > 0 && (
+                                                  <>
+                                                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleUpdateItemQuantity(product.id, 'remove')}><MinusCircle /></Button>
+                                                      <span className="font-bold w-4 text-center">{quantity}</span>
+                                                  </>
+                                              )}
+                                              <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => handleUpdateItemQuantity(product.id, 'add')}><PlusCircle /></Button>
+                                          </div>
+                                      </div>
+                                  )
+                              })}
+                              {filteredProducts.length === 0 && <p className="text-muted-foreground text-sm text-center py-4">No products found.</p>}
+                          </div>
+                        </ScrollArea>
                     </div>
                 </div>
                 <div className='bg-muted/50 rounded-lg p-6 flex flex-col'>
@@ -255,19 +258,21 @@ export default function OrdersPage() {
                         </div>
                     )}
                     <Separator className='mb-4' />
-                    <div className="flex-1 space-y-2 overflow-y-auto">
-                        {Array.from(currentOrder.entries()).map(([productId, quantity]) => {
-                           const product = products.find(p => p.id === productId);
-                           if (!product) return null;
-                           return (
-                               <div key={productId} className="flex justify-between items-center text-sm">
-                                   <p>{product.name} <span className="text-muted-foreground">x{quantity}</span></p>
-                                   <p className="font-medium">R{(product.price * quantity).toFixed(2)}</p>
-                               </div>
-                           )
-                        })}
-                        {currentOrder.size === 0 && <p className="text-sm text-muted-foreground text-center pt-10">Your order is empty.</p>}
-                    </div>
+                    <ScrollArea className="flex-1 pr-2">
+                      <div className="space-y-2">
+                          {Array.from(currentOrder.entries()).map(([productId, quantity]) => {
+                            const product = products.find(p => p.id === productId);
+                            if (!product) return null;
+                            return (
+                                <div key={productId} className="flex justify-between items-center text-sm">
+                                    <p>{product.name} <span className="text-muted-foreground">x{quantity}</span></p>
+                                    <p className="font-medium">R{(product.price * quantity).toFixed(2)}</p>
+                                </div>
+                            )
+                          })}
+                          {currentOrder.size === 0 && <p className="text-sm text-muted-foreground text-center pt-10">Your order is empty.</p>}
+                      </div>
+                    </ScrollArea>
                      <Separator className='my-4' />
                      <div className='flex justify-between items-center text-xl font-bold mt-auto'>
                          <p>Total:</p>
@@ -371,3 +376,5 @@ export default function OrdersPage() {
     </div>
   );
 }
+
+    
