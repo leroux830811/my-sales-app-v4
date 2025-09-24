@@ -155,7 +155,7 @@ export default function OrdersPage() {
               <DialogDescription>Select a customer and add products to create a new order.</DialogDescription>
             </DialogHeader>
             <div className="grid md:grid-cols-2 gap-6 flex-1 min-h-0">
-                <div className='space-y-4 flex flex-col'>
+                <div className='space-y-4 flex flex-col min-h-0'>
                     <div>
                         <h3 className="font-semibold">1. Select Customer</h3>
                         <Popover open={isCustomerPopoverOpen} onOpenChange={setIsCustomerPopoverOpen}>
@@ -376,5 +376,3 @@ export default function OrdersPage() {
     </div>
   );
 }
-
-    
