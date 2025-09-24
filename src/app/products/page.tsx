@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function ProductsPage() {
     const { products, setProducts } = useProducts();
@@ -129,7 +130,7 @@ export default function ProductsPage() {
     );
 
     return (
-        <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+        <div className="flex-1 flex flex-col space-y-4 p-4 md:p-8 pt-6 max-h-[calc(100vh-theme(spacing.14))]">
              <input
                 type="file"
                 ref={fileInputRef}
@@ -230,51 +231,53 @@ export default function ProductsPage() {
                     onChange={(e) => setProductSearch(e.target.value)}
                 />
             </div>
-            <div ref={catalogRef} className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {!isClient && (
-                    <>
-                        <Skeleton className="h-[420px]" />
-                        <Skeleton className="h-[420px]" />
-                        <Skeleton className="h-[420px]" />
-                    </>
-                )}
-                {isClient && filteredProducts.map((product) => (
-                    <Card key={product.id}>
-                        <CardHeader>
-                            <div className="relative h-48 w-full mb-4 cursor-pointer" onClick={() => handleImageClick(product.id)}>
-                                <Image 
-                                    src={product.image.startsWith('data:') ? product.image : "https://placehold.co/600x400.png"}
-                                    alt={product.name || 'Product Image'} 
-                                    fill
-                                    className="rounded-md object-cover"
-                                    data-ai-hint={product.image.split('"')[1]?.split('="')[1] || "deli meat"}
-                                />
-                            </div>
-                            <CardTitle>{product.name}</CardTitle>
-                            <CardDescription>{product.description}</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                             <div className="flex justify-between items-center mb-2">
-                                <p className="text-sm text-muted-foreground flex items-center gap-1"><Weight className="h-4 w-4"/> {product.size}</p>
-                            </div>
-                            <div className="flex justify-between items-center">
-                                <p className="text-2xl font-semibold">R{product.price.toFixed(2)}</p>
-                                <Badge variant={product.stock > 100 ? "default" : "secondary"}>
-                                    {product.stock} in stock
-                                </Badge>
-                            </div>
-                        </CardContent>
-                        <CardFooter>
-                            <Button className="w-full">
-                                <ShoppingCart className="mr-2 h-4 w-4" /> Add to Order
-                            </Button>
-                        </CardFooter>
-                    </Card>
-                ))}
-                 {isClient && filteredProducts.length === 0 && (
-                    <p className="text-muted-foreground col-span-full text-center">No products match your search.</p>
-                )}
-            </div>
+            <ScrollArea className="flex-1 pr-4">
+                <div ref={catalogRef} className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {!isClient && (
+                        <>
+                            <Skeleton className="h-[420px]" />
+                            <Skeleton className="h-[420px]" />
+                            <Skeleton className="h-[420px]" />
+                        </>
+                    )}
+                    {isClient && filteredProducts.map((product) => (
+                        <Card key={product.id}>
+                            <CardHeader>
+                                <div className="relative h-48 w-full mb-4 cursor-pointer" onClick={() => handleImageClick(product.id)}>
+                                    <Image 
+                                        src={product.image.startsWith('data:') ? product.image : "https://placehold.co/600x400.png"}
+                                        alt={product.name || 'Product Image'} 
+                                        fill
+                                        className="rounded-md object-cover"
+                                        data-ai-hint={product.image.split('"')[1]?.split('="')[1] || "deli meat"}
+                                    />
+                                </div>
+                                <CardTitle>{product.name}</CardTitle>
+                                <CardDescription>{product.description}</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="flex justify-between items-center mb-2">
+                                    <p className="text-sm text-muted-foreground flex items-center gap-1"><Weight className="h-4 w-4"/> {product.size}</p>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                    <p className="text-2xl font-semibold">R{product.price.toFixed(2)}</p>
+                                    <Badge variant={product.stock > 100 ? "default" : "secondary"}>
+                                        {product.stock} in stock
+                                    </Badge>
+                                </div>
+                            </CardContent>
+                            <CardFooter>
+                                <Button className="w-full">
+                                    <ShoppingCart className="mr-2 h-4 w-4" /> Add to Order
+                                </Button>
+                            </CardFooter>
+                        </Card>
+                    ))}
+                    {isClient && filteredProducts.length === 0 && (
+                        <p className="text-muted-foreground col-span-full text-center">No products match your search.</p>
+                    )}
+                </div>
+            </ScrollArea>
         </div>
     );
 }
